@@ -6,37 +6,39 @@ AuthX é um cofre digital para Android focado em privacidade. Ele combina gerenc
 
 ## Funcionalidades
 
-- **Cofre local criptografado** — logins, cartões, endereços, notas e segredos TOTP em um banco SQLCipher protegido por passphrase e biometria
+- **Cofre local criptografado** — logins, cartões, endereços, notas e segredos TOTP em um banco SQLCipher com desbloqueio por biometria ou credencial do Android
 - **TOTP / 2FA** — códigos de autenticação em dois fatores com configuração por leitura de QR Code e suporte a SHA1, SHA256 e SHA512, além de dígitos e período configuráveis
 - **Android Autofill** — preenchimento automático de credenciais, cartões e endereços diretamente pelo sistema
 - **Gerador de senhas** — senhas fortes geradas no app e nas sugestões do Autofill
 - **Backups `.authx`** — exportação e importação com criptografia portátil (senha + AES-256-GCM), além da importação de CSVs antigos
-- **Biometria e tela segura** — desbloqueio por biometria/passphrase e bloqueio de captura de tela
+- **Biometria e tela segura** — desbloqueio por biometria ou credencial do Android e bloqueio de captura de tela
 - **Interface minimalista** — design system próprio com escala de cinza e acentos âmbar/teal, tipografia Poppins e animação Lottie no splash
 
 ## Segurança
 
 A arquitetura segue o princípio de *defesa em profundidade*:
 
-1. **Banco local:** o Room usa SQLCipher (AES-256) com uma passphrase gerada e protegida no dispositivo. Os dados do cofre não são armazenados em texto puro.
-2. **Backups `.authx` (formato V2):** arquivos criptografados com **PBKDF2-HMAC-SHA256 (600.000 iterações) + AES-256-GCM**, com sal e IV aleatórios e cabeçalho autenticado (AAD). Diferentemente da versão antiga, o backup não depende do Android Keystore e é portátil entre dispositivos e instalações, desde que a senha escolhida durante a exportação esteja disponível.
+1. **Banco local:** o Room usa SQLCipher (AES-256). A versão atual ainda usa uma passphrase fixa para compatibilidade com cofres existentes. O isolamento do Android protege o arquivo contra outros apps comuns.
+2. **Backups `.authx`:** o formato V3 usa **Argon2id + AES-256-GCM**, com sal e IV aleatórios e cabeçalho autenticado. Backups V2 com PBKDF2-HMAC-SHA256 continuam importáveis. Ambos podem ser restaurados em outro aparelho com a senha escolhida na exportação.
 3. **Legado V1:** backups antigos, cuja chave dependia do Android Keystore, ainda podem ser lidos para importação, mas não são mais gerados.
 4. **Autenticação:** biometria + passphrase para desbloquear o cofre. `FLAG_SECURE` impede a captura de tela enquanto o app está protegido.
 
-> O app não envia dados do cofre para fora do dispositivo. Os únicos componentes opcionais que dependem do Google Play Services instalado no aparelho são a fonte via Google Fonts e o modelo *on-device* de leitura de QR do ML Kit. Esses componentes não são usados para transmitir os dados armazenados no cofre.
+> O app não envia dados do cofre para fora do dispositivo. A leitura de QR usa o modelo local incluído no app. As fontes sob demanda podem ser obtidas pelo Google Play Services.
+
+Os ícones dos itens do cofre são gerados no aparelho. Consulte a [Política de Privacidade](app/src/main/assets/politica_privacidade.html), os [Termos de Uso](app/src/main/assets/termos_uso.html) e os [Avisos de Terceiros](THIRD_PARTY_NOTICES.md).
 
 ## Stack
 
 | Camada | Tecnologia |
 |---|---|
 | Linguagem | Kotlin 1.9.22 |
-| UI | Jetpack Compose (BOM 2023.10.01) + Material 3 |
-| Persistência | Room 2.6.1 + SQLCipher 4.5.3 |
-| Criptografia | javax.crypto (AES-GCM), PBKDF2, commons-codec |
-| TOTP | kotlin-onetimepassword 2.1.0 |
-| QR Code | CameraX 1.3.1 + ML Kit Barcode Scanning 17.2.0 |
+| UI | Jetpack Compose (BOM 2024.10.01) + Material 3 |
+| Persistência | Room 2.7.2 + SQLCipher 4.10.0 |
+| Criptografia | javax.crypto (AES-GCM e PBKDF2), Bouncy Castle (Argon2id) |
+| TOTP | kotlin-onetimepassword 2.4.1 |
+| QR Code | CameraX 1.4.2 + ML Kit Barcode Scanning 17.3.0 |
 | Autofill | androidx.autofill |
-| Animações | Lottie 6.2.0 |
+| Animações | Lottie 6.6.2 |
 | Preferências | DataStore 1.0.0 |
 | Build | AGP 8.6.0, minSdk 24, target/compileSdk 35 |
 
@@ -100,5 +102,13 @@ AUTHX_RELEASE_KEY_PASSWORD
 ## Licença
 
 O AuthX é **source-available, não comercial**. O código-fonte está disponível para consulta, estudo e contribuição. O uso comercial exige autorização prévia. Consulte [LICENSE](LICENSE).
+
+## Modelo de ameaças
+
+O AuthX depende do isolamento entre apps do Android. Um aparelho comprometido ou alguém com acesso ao processo do app pode ler dados do cofre. A passphrase fixa também limita a proteção se alguém copiar o banco local. Backups portáteis dependem da força da senha escolhida. Apps autorizados a ler a área de transferência podem acessar um valor copiado enquanto ele estiver disponível.
+
+O app oferece Autofill. Para oferecer passkeys ainda precisa de um `CredentialProviderService` separado, com declaração de credenciais de senha e chave pública, verificação de chamadores, operações WebAuthn/ES256 vinculadas ao `clientDataHash`, proteção de chaves privadas e autenticação na criação e no uso. Os indicadores BE/BS devem refletir a política de backup das credenciais.
+
+Para reportar uma vulnerabilidade, consulte [SECURITY.md](SECURITY.md).
 
 As dependências de terceiros e suas respectivas licenças estão documentadas em [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).

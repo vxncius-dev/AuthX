@@ -10,14 +10,8 @@ termos de licença.
 externos; não há contas, telemetria, anúncios ou sincronização remota. A base do app opera
 100% localmente (SQLCipher + Room + arquivos locais).
 
-Os únicos componentes opcionais que interagem com o **Google Play Services** instalado no
-aparelho são:
-
-- **Google Fonts** — download sob demanda das fontes Poppins/Cormorant Garamond para a UI.
-- **ML Kit Barcode Scanning** — modelo *on-device* de leitura de QR Code.
-
-Ambos processam tudo localmente, não transmitem dados do usuário e funcionam de forma
-transparente após o download inicial do modelo/recurso.
+- **Google Fonts** disponibiliza as fontes Poppins e Cormorant Garamond sob demanda pelo Google Play Services.
+- **ML Kit Barcode Scanning** usa o modelo incluído no app para ler QR Codes no aparelho.
 
 ---
 
@@ -26,15 +20,16 @@ transparente após o download inicial do modelo/recurso.
 | Biblioteca | Versão | Licença | Autor/Copyright |
 |---|---|---|---|
 | AndroidX (core-ktx, appcompat, fragment, lifecycle, activity-compose, biometric, autofill, datastore, core-splashscreen, room, sqlite) | 1.x–2.x | Apache License 2.0 | The Android Open Source Project |
-| Jetpack Compose (ui, ui-graphics, material3, material-icons-extended, ui-text-google-fonts) | BOM 2023.10.01 | Apache License 2.0 | The Android Open Source Project |
-| Material Components for Android | 1.11.0 | Apache License 2.0 | Google LLC |
-| CameraX (camera-core, camera-camera2, camera-lifecycle, camera-view) | 1.3.1 | Apache License 2.0 | Google LLC |
-| ML Kit Barcode Scanning | 17.2.0 | Apache License 2.0 | Google LLC |
+| Jetpack Compose (ui, ui-graphics, material3, material-icons-extended, ui-text-google-fonts) | BOM 2024.10.01 | Apache License 2.0 | The Android Open Source Project |
+| Material Components for Android | 1.12.0 | Apache License 2.0 | Google LLC |
+| CameraX (camera-core, camera-camera2, camera-lifecycle, camera-view) | 1.4.2 | Apache License 2.0 | Google LLC |
+| ML Kit Barcode Scanning | 17.3.0 | Apache License 2.0 | Google LLC |
 | Kotlin / kotlinx.coroutines | — | Apache License 2.0 | JetBrains s.r.o. |
-| kotlin-onetimepassword | 2.1.0 | Apache License 2.0 | Turing Complete Software |
-| Apache Commons Codec | 1.15 | Apache License 2.0 | The Apache Software Foundation |
-| SQLCipher (android-database-sqlcipher) | 4.5.3 | BSD 3-Clause (core) | Zetetic LLC |
-| Lottie (lottie-compose) | 6.2.0 | Apache License 2.0 | Airbnb Inc. |
+| kotlin-onetimepassword | 2.4.1 | Apache License 2.0 | Turing Complete Software |
+| Apache Commons Codec | 1.17.2 | Apache License 2.0 | The Apache Software Foundation |
+| SQLCipher (sqlcipher-android) | 4.10.0 | BSD 3-Clause (core) | Zetetic LLC |
+| Bouncy Castle (bcprov-jdk15to18) | 1.83 | Bouncy Castle License (MIT) | The Legion of the Bouncy Castle Inc. |
+| Lottie (lottie-compose) | 6.6.2 | Apache License 2.0 | Airbnb Inc. |
 | JUnit | 4.13.2 | Eclipse Public License 1.0 | JUnit Project |
 | AndroidX Test / Espresso | 1.x | Apache License 2.0 | The Android Open Source Project |
 | Fonte Inter | — | SIL Open Font License 1.1 | Rasmus Andersson |

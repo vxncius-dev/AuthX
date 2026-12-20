@@ -3,8 +3,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SupportFactory
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 @Database(entities = [VaultItem::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun vaultDao(): VaultDao
@@ -13,14 +12,14 @@ abstract class AppDatabase : RoomDatabase() {
         private var INSTANCE: AppDatabase? = null
         fun getDatabase(context: Context, passphrase: ByteArray): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                SQLiteDatabase.loadLibs(context.applicationContext)
-                val factory = SupportFactory(passphrase)
+                System.loadLibrary("sqlcipher")
+                // Both bindings use the SQLCipher 4 file format. Keep the existing key and Room schema.
+                val factory = SupportOpenHelperFactory(passphrase)
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "vxvault_auth_db"
                 ).openHelperFactory(factory)
-                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance

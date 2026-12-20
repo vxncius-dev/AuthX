@@ -128,8 +128,9 @@ fun ItemDetailScreen(
                             onValueChange = { editedItem = editedItem.copy(title = it) },
                             modifier = Modifier.weight(1f),
                             placeholder = { Text("Título", color = AuthXColors.TextTertiary) },
-                            colors = TextFieldDefaults.textFieldColors(
-                                containerColor = Color.Transparent,
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent
                             )
