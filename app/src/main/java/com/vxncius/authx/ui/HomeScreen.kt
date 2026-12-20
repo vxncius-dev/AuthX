@@ -66,6 +66,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -528,35 +530,10 @@ fun VaultItemRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
+            .semantics { selected = isSelected }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(AuthXRadius.Icon))
-                .background(
-                    if (isSelected) AuthXColors.TextPrimary.copy(alpha = 0.2f)
-                    else AuthXColors.IconPlaceholder
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isSelected) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = AuthXColors.TextPrimary)
-            } else if (item.type == "CARD") {
-                Icon(Icons.Default.CreditCard, contentDescription = null, tint = AuthXColors.IconFill, modifier = Modifier.padding(9.dp))
-            } else if (item.type == "ADDRESS") {
-                Icon(Icons.Default.Home, contentDescription = null, tint = AuthXColors.IconFill, modifier = Modifier.padding(9.dp))
-            } else {
-                Text(
-                    text = item.title.firstOrNull()?.uppercase() ?: "?",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Poppins,
-                    color = AuthXColors.IconFill
-                )
-            }
-        }
-        Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,

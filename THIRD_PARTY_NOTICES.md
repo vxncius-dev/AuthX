@@ -10,7 +10,7 @@ termos de licença.
 externos; não há contas, telemetria, anúncios ou sincronização remota. A base do app opera
 100% localmente (SQLCipher + Room + arquivos locais).
 
-- **Google Fonts** disponibiliza as fontes Poppins e Cormorant Garamond sob demanda pelo Google Play Services.
+- **Poppins e Cormorant Garamond** são distribuídas com o APK sob a SIL Open Font License 1.1.
 - **ML Kit Barcode Scanning** usa o modelo incluído no app para ler QR Codes no aparelho.
 
 ---
@@ -20,7 +20,7 @@ externos; não há contas, telemetria, anúncios ou sincronização remota. A ba
 | Biblioteca | Versão | Licença | Autor/Copyright |
 |---|---|---|---|
 | AndroidX (core-ktx, appcompat, fragment, lifecycle, activity-compose, biometric, autofill, datastore, core-splashscreen, room, sqlite) | 1.x–2.x | Apache License 2.0 | The Android Open Source Project |
-| Jetpack Compose (ui, ui-graphics, material3, material-icons-extended, ui-text-google-fonts) | BOM 2024.10.01 | Apache License 2.0 | The Android Open Source Project |
+| Jetpack Compose (ui, ui-graphics, material3, material-icons-extended) | BOM 2024.10.01 | Apache License 2.0 | The Android Open Source Project |
 | Material Components for Android | 1.12.0 | Apache License 2.0 | Google LLC |
 | CameraX (camera-core, camera-camera2, camera-lifecycle, camera-view) | 1.4.2 | Apache License 2.0 | Google LLC |
 | ML Kit Barcode Scanning | 17.3.0 | Apache License 2.0 | Google LLC |
@@ -36,8 +36,8 @@ externos; não há contas, telemetria, anúncios ou sincronização remota. A ba
 | Fonte Space Grotesk | — | SIL Open Font License 1.1 | Florian Karsten |
 | Fonte IBM Plex Mono | — | SIL Open Font License 1.1 | IBM Corp. |
 | Fonte Young Serif | — | SIL Open Font License 1.1 | Bonkers Type Foundry |
-| Fonte Poppins (via Google Fonts) | — | SIL Open Font License 1.1 | Indian Type Foundry |
-| Fonte Cormorant Garamond (via Google Fonts) | — | SIL Open Font License 1.1 | Christian Thalmann |
+| Fonte Poppins | — | SIL Open Font License 1.1 | Indian Type Foundry |
+| Fonte Cormorant Garamond | — | SIL Open Font License 1.1 | Christian Thalmann |
 
 ---
 

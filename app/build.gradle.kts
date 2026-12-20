@@ -124,9 +124,6 @@ dependencies {
     // DataStore for settings
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // Google Fonts
-    implementation("androidx.compose.ui:ui-text-google-fonts")
-
     // Lottie (splash screen animation)
     implementation("com.airbnb.android:lottie-compose:6.6.2")
 

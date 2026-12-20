@@ -8,10 +8,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.Font
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vxncius.authx.R
@@ -21,7 +20,7 @@ import com.vxncius.authx.R
  * Escala de cinza pura + 2 acentos semânticos (amber = dado visível,
  * teal = estado seguro). Borda de 1px sutil em vez de sombra.
  *
- * Fontes via Google Fonts Provider: Poppins para o texto comum,
+ * Fontes locais: Poppins para o texto comum,
  * Cormorant Garamond apenas para o wordmark "AuthX" e monospace
  * padrão do sistema para dados sensíveis/OTP.
  */
@@ -32,9 +31,7 @@ object AuthXColors {
     val SurfaceRow = Color(0xFF111111)
     val BorderSubtle = Color(0xFF202020)
     val BorderCard = Color(0xFF232323)
-    val IconPlaceholder = Color(0xFF2A2A2A)
     val IconFill = Color(0xFFD8D8D8)
-    val IconBg = Color(0xFFEEEEEE)
     val TextPrimary = Color(0xFFFFFFFF)
     val TextSecondary = Color(0xFF9C9C9C)
     val TextTertiary = Color(0xFF6B6B6B)
@@ -60,22 +57,16 @@ object AuthXRadius {
     val Icon = 6.dp
 }
 
-private val GoogleFontsProvider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
-)
-
 val Poppins = FontFamily(
-    Font(GoogleFont("Poppins"), GoogleFontsProvider, FontWeight.Normal),
-    Font(GoogleFont("Poppins"), GoogleFontsProvider, FontWeight.Medium),
-    Font(GoogleFont("Poppins"), GoogleFontsProvider, FontWeight.SemiBold),
-    Font(GoogleFont("Poppins"), GoogleFontsProvider, FontWeight.Bold)
+    Font(R.font.poppins_regular, FontWeight.Normal),
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold),
+    Font(R.font.poppins_bold, FontWeight.Bold)
 )
 
 val CormorantGaramond = FontFamily(
-    Font(GoogleFont("Cormorant Garamond"), GoogleFontsProvider, FontWeight.SemiBold),
-    Font(GoogleFont("Cormorant Garamond"), GoogleFontsProvider, FontWeight.Bold)
+    Font(R.font.cormorant_garamond_semibold, FontWeight.SemiBold),
+    Font(R.font.cormorant_garamond_bold, FontWeight.Bold)
 )
 
 private val AuthXColorScheme = darkColorScheme(

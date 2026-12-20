@@ -23,9 +23,9 @@ A arquitetura segue o princípio de *defesa em profundidade*:
 3. **Legado V1:** backups antigos, cuja chave dependia do Android Keystore, ainda podem ser lidos para importação, mas não são mais gerados.
 4. **Autenticação:** biometria + passphrase para desbloquear o cofre. `FLAG_SECURE` impede a captura de tela enquanto o app está protegido.
 
-> O app não envia dados do cofre para fora do dispositivo. A leitura de QR usa o modelo local incluído no app. As fontes sob demanda podem ser obtidas pelo Google Play Services.
+> O app não envia dados do cofre para fora do dispositivo. O modelo de leitura de QR e as fontes Poppins e Cormorant Garamond estão incluídos no APK.
 
-Os ícones dos itens do cofre são gerados no aparelho. Consulte a [Política de Privacidade](app/src/main/assets/politica_privacidade.html), os [Termos de Uso](app/src/main/assets/termos_uso.html) e os [Avisos de Terceiros](THIRD_PARTY_NOTICES.md).
+Consulte a [Política de Privacidade](app/src/main/assets/politica_privacidade.html), os [Termos de Uso](app/src/main/assets/termos_uso.html) e os [Avisos de Terceiros](THIRD_PARTY_NOTICES.md).
 
 ## Stack
 
