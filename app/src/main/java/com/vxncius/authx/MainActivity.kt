@@ -1,4 +1,5 @@
 package com.vxncius.authx
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -6,6 +7,7 @@ import android.provider.Settings
 import android.view.autofill.AutofillManager
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
@@ -45,9 +47,28 @@ class MainActivity : AppCompatActivity() {
     private var splashHandled = false
     private var autofillPromptShownForThisLaunch = false
     private val debugSkipBiometricPrompt = true
+    private var confirmingDeviceCredential = false
+    private var resetBiometricKey = false
+    private val deviceCredentialLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        confirmingDeviceCredential = false
+        if (result.resultCode != RESULT_OK) {
+            finish()
+        } else if (resetBiometricKey) {
+            resetBiometricKey = false
+            runCatching { BiometricHelper.resetUnlockKey() }
+                .onSuccess { authenticateUser() }
+                .onFailure { unlockError("Não foi possível redefinir o desbloqueio biométrico.") }
+        } else {
+            unlockApp()
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        confirmingDeviceCredential = savedInstanceState?.getBoolean("confirmingDeviceCredential") == true
+        resetBiometricKey = savedInstanceState?.getBoolean("resetBiometricKey") == true
         if (!BuildConfig.DEBUG) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
@@ -57,6 +78,11 @@ class MainActivity : AppCompatActivity() {
         db = AppDatabase.getDatabase(this, dbPassphrase)
         splashScreen.setKeepOnScreenCondition { false }
         setupContent()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("confirmingDeviceCredential", confirmingDeviceCredential)
+        outState.putBoolean("resetBiometricKey", resetBiometricKey)
     }
     override fun onStart() {
         super.onStart()
@@ -71,21 +97,42 @@ class MainActivity : AppCompatActivity() {
         authenticateUser()
     }
     private fun authenticateUser() {
+        if (confirmingDeviceCredential) return
         val skipBiometric = BuildConfig.DEBUG && debugSkipBiometricPrompt
-        if (!skipBiometric && BiometricHelper.canAuthenticate(this)) {
-            BiometricHelper.showPrompt(this, 
-                onSuccess = { 
-                    unlockApp() 
-                },
-                onError = {
-                    finish()
-                }
+        when {
+            skipBiometric -> unlockApp()
+            BiometricHelper.canAuthenticate(this) -> BiometricHelper.showPrompt(
+                this,
+                onSuccess = ::unlockApp,
+                onKeyInvalidated = { confirmDeviceCredential(resetKey = true) },
+                onError = ::unlockError
             )
-        } else {
-            unlockApp()
+            else -> confirmDeviceCredential(resetKey = false)
         }
     }
+    @Suppress("DEPRECATION")
+    private fun confirmDeviceCredential(resetKey: Boolean) {
+        val message = if (resetKey) {
+            "A biometria cadastrada mudou. Confirme o bloqueio de tela para redefinir o acesso biométrico."
+        } else {
+            "Confirme o bloqueio de tela para acessar o AuthX."
+        }
+        val intent = getSystemService(KeyguardManager::class.java)
+            ?.createConfirmDeviceCredentialIntent("AuthX", message)
+        if (intent == null) {
+            unlockError("Configure um PIN, padrão ou senha no Android para acessar o cofre.")
+            return
+        }
+        resetBiometricKey = resetKey
+        confirmingDeviceCredential = true
+        deviceCredentialLauncher.launch(intent)
+    }
+    private fun unlockError(message: String) {
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+        finish()
+    }
     private fun unlockApp() {
+        splashHandled = true
         isLocked.value = false
         showSplash.value = false
     }
