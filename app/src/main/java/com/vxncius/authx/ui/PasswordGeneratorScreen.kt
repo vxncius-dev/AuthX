@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -45,7 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vxncius.authx.ui.theme.AuthXColors
 import com.vxncius.authx.ui.theme.AuthXRadius
-import com.vxncius.authx.ui.theme.Poppins
+import androidx.compose.ui.unit.sp
 import kotlin.random.Random
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -115,58 +115,53 @@ fun PasswordGeneratorScreen(
                 ),
                 shape = passwordCardShape
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = generatedPassword.ifBlank { "Selecione pelo menos uma opção" },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Medium,
-                            color = AuthXColors.TextPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = {
-                                if (generatedPassword.isNotBlank()) {
-                                    copyToClipboard(context, generatedPassword)
-                                }
-                            },
-                            enabled = generatedPassword.isNotBlank()
-                        ) {
-                            Icon(painterResource(R.drawable.md_content_copy), contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = strength.label,
-                        color = strength.color,
-                        style = MaterialTheme.typography.labelLarge,
+                        text = generatedPassword.ifBlank { "Selecione pelo menos uma opção" },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 20.sp,
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Medium,
+                        color = AuthXColors.TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    IconButton(
+                        onClick = {
+                            if (generatedPassword.isNotBlank()) {
+                                copyToClipboard(context, generatedPassword)
+                            }
+                        },
+                        enabled = generatedPassword.isNotBlank()
+                    ) {
+                        Icon(painterResource(R.drawable.md_content_copy), contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
+                    }
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "Opções",
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = Poppins,
-                fontWeight = FontWeight.SemiBold,
-                color = AuthXColors.TextPrimary,
-                modifier = Modifier.align(Alignment.Start)
-            )
             Spacer(Modifier.height(16.dp))
-            Text(
-                "Comprimento: ${length.toInt()}",
-                color = AuthXColors.TextSecondary,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strength.label,
+                    modifier = Modifier.weight(1f),
+                    color = strength.color,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Comprimento: ${length.toInt()}",
+                    color = AuthXColors.TextSecondary,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
             Slider(
                 value = length,
                 onValueChange = { length = it },
@@ -183,10 +178,12 @@ fun PasswordGeneratorScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             )
-            PasswordOption("Letras Maiúsculas (A-Z)", useUppercase) { useUppercase = it }
-            PasswordOption("Letras Minúsculas (a-z)", useLowercase) { useLowercase = it }
-            PasswordOption("Números (0-9)", useNumbers) { useNumbers = it }
-            PasswordOption("Símbolos (!@#$)", useSymbols) { useSymbols = it }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PasswordOption("Letras Maiúsculas (A-Z)", useUppercase) { useUppercase = it }
+                PasswordOption("Letras Minúsculas (a-z)", useLowercase) { useLowercase = it }
+                PasswordOption("Números (0-9)", useNumbers) { useNumbers = it }
+                PasswordOption("Símbolos (!@#$)", useSymbols) { useSymbols = it }
+            }
         }
     }
 }
