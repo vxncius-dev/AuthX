@@ -358,10 +358,21 @@ fun EditableDetailField(
         }
     }
 }
-private fun copyToClipboard(context: Context, text: String) {
+internal fun copyToClipboard(context: Context, text: String) {
     if (text.isEmpty()) return
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val clip = android.content.ClipData.newPlainText("AuthX", text)
+    val token = java.util.UUID.randomUUID().toString()
+    clip.description.extras = android.os.PersistableBundle().apply {
+        putBoolean("android.content.extra.IS_SENSITIVE", true)
+        putString("com.vxncius.authx.CLIP_TOKEN", token)
+    }
     clipboard.setPrimaryClip(clip)
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        if (clipboard.primaryClipDescription?.extras?.getString("com.vxncius.authx.CLIP_TOKEN") == token) {
+            if (android.os.Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+            else clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+        }
+    }, 30_000)
 }
 

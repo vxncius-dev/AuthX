@@ -1,7 +1,5 @@
 package com.vxncius.authx.ui
 
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -128,9 +126,7 @@ fun PasswordGeneratorScreen(
                         IconButton(
                             onClick = {
                                 if (generatedPassword.isNotBlank()) {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    val clip = android.content.ClipData.newPlainText("Generated Password", generatedPassword)
-                                    clipboard.setPrimaryClip(clip)
+                                    copyToClipboard(context, generatedPassword)
                                 }
                             },
                             enabled = generatedPassword.isNotBlank()

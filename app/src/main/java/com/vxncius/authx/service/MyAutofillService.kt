@@ -48,7 +48,6 @@ class MyAutofillService : AutofillService() {
 
         val parser = AutofillStructureParser(structure)
         val detectedType = parser.detectedType
-        Log.d(TAG, "onFillRequest package=$packageName domain=${parser.webDomain} type=$detectedType confidence=${parser.confidence}")
 
         if (!parser.canFill()) {
             callback.onSuccess(null)
@@ -84,7 +83,7 @@ class MyAutofillService : AutofillService() {
                 if (cancellationSignal.isCanceled) return@launch
                 callback.onSuccess(if (datasetCount > 0 || parser.canSave()) responseBuilder.build() else null)
             } catch (e: Exception) {
-                Log.e(TAG, "Fill request failed", e)
+                Log.e(TAG, "Fill request failed")
                 callback.onSuccess(null)
             }
         }
@@ -112,7 +111,7 @@ class MyAutofillService : AutofillService() {
                 }
                 callback.onSuccess()
             } catch (e: Exception) {
-                Log.e(TAG, "Save request failed", e)
+                Log.e(TAG, "Save request failed")
                 callback.onSuccess()
             }
         }
@@ -225,7 +224,7 @@ class MyAutofillService : AutofillService() {
 
         return if (values > 0) {
             runCatching { datasetBuilder.build() }
-                .onFailure { Log.e(TAG, "Error building dataset", it) }
+                .onFailure { Log.e(TAG, "Error building dataset") }
                 .getOrNull()
         } else {
             null
