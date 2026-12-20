@@ -29,7 +29,7 @@ fun SplashScreen(onFinished: () -> Unit) {
         composition = composition,
         isPlaying = composition != null,
         iterations = 1,
-        speed = 1.1f,
+        speed = composition?.let { it.duration / 2_000f } ?: 1f,
         restartOnPlay = true
     )
     var notified by remember { mutableStateOf(false) }
