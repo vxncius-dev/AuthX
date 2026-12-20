@@ -201,7 +201,7 @@ fun HomeScreen(
                             Text(
                                 text = "AuthX",
                                 color = AuthXColors.TextPrimary,
-                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 34.sp),
+                                style = MaterialTheme.typography.titleLarge,
                                 fontFamily = Poppins,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)

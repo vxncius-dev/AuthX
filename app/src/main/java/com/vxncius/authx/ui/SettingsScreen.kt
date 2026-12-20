@@ -15,9 +15,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,12 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -55,10 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -71,7 +66,6 @@ import com.vxncius.authx.logic.AuthxFileCrypto.ImportResult
 import com.vxncius.authx.logic.CsvHandler
 import com.vxncius.authx.logic.ImportValidator
 import com.vxncius.authx.ui.theme.AuthXColors
-import com.vxncius.authx.ui.theme.AuthXRadius
 import com.vxncius.authx.ui.theme.Poppins
 
 @Composable
@@ -213,8 +207,10 @@ fun SettingsDrawerContent(
                 .padding(bottom = 110.dp)
         ) {
             AuthXHeader(title = "Configurações", bottomPadding = 18.dp)
-            SettingsAutofillRow(
-                isDefaultProvider = isDefaultProvider,
+            SettingsLinkRow(
+                title = if (isDefaultProvider) "Preenchimento automático ativo" else "Ativar preenchimento automático",
+                icon = if (isDefaultProvider) Icons.Default.Check else Icons.Default.Key,
+                enabled = !isDefaultProvider,
                 onClick = {
                     if (!isDefaultProvider) {
                         val requestIntent = Intent("android.settings.REQUEST_SET_AUTOFILL_SERVICE").apply {
@@ -230,7 +226,6 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Importar arquivo",
-                subtitle = "Restaurar backup criptografado do AuthX",
                 icon = Icons.Default.FileUpload
             ) {
                 testBackup = false
@@ -247,7 +242,6 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Testar backup",
-                subtitle = "Validar o arquivo sem importar itens",
                 icon = Icons.Default.FileUpload
             ) {
                 testBackup = true
@@ -256,7 +250,6 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Exportar arquivo",
-                subtitle = "Criar backup criptografado com senha",
                 icon = Icons.Default.FileDownload
             ) {
                 exportDialogVisible = true
@@ -374,109 +367,20 @@ private fun getAppVersionName(
 @Composable
 private fun SettingsLinkRow(
     title: String,
-    subtitle: String? = null,
-    icon: ImageVector? = null,
+    icon: ImageVector,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 5.dp)
-                .clip(RoundedCornerShape(AuthXRadius.Row))
-                .background(AuthXColors.SurfaceRow)
-                .border(1.dp, AuthXColors.BorderSubtle, RoundedCornerShape(AuthXRadius.Row))
-                .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = AuthXColors.TextPrimary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Poppins,
-                    fontWeight = FontWeight.Normal
-                )
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        color = AuthXColors.TextSecondary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = Poppins
-                    )
-                }
-            }
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = AuthXColors.TextSecondary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsAutofillRow(
-    isDefaultProvider: Boolean,
-    onClick: () -> Unit
-) {
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 5.dp)
-                .clip(RoundedCornerShape(AuthXRadius.Row))
-                .background(AuthXColors.SurfaceRow)
-                .border(1.dp, AuthXColors.BorderSubtle, RoundedCornerShape(AuthXRadius.Row))
-                .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = "Serviço de preenchimento automático",
-                    color = AuthXColors.TextPrimary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Poppins,
-                    fontWeight = FontWeight.Normal
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = if (isDefaultProvider) {
-                        "AuthX já é seu gerenciador padrão"
-                    } else {
-                        "Definir como padrão"
-                    },
-                    color = AuthXColors.TextSecondary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = Poppins
-                )
-            }
-
-            if (isDefaultProvider) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = AuthXColors.AccentTeal,
-                    modifier = Modifier.size(28.dp)
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = null,
-                    tint = AuthXColors.DangerRed,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = AuthXColors.TextSecondary, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = AuthXColors.TextPrimary)
     }
 }
 
