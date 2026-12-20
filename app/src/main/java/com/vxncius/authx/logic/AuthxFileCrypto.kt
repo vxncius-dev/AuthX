@@ -2,6 +2,10 @@ package com.vxncius.authx.logic
 
 import com.vxncius.authx.data.VaultItem
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import org.bouncycastle.crypto.PasswordConverter
+import org.bouncycastle.crypto.generators.Argon2BytesGenerator
+import org.bouncycastle.crypto.params.Argon2Parameters
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
@@ -18,7 +22,11 @@ class WrongPasswordException : Exception("Wrong password")
 /**
  * Pure, JVM-testable implementation of the `.authx` backup format.
  *
- * V2 format (`AUTHX_ENCRYPTED_V2`):
+ * V3 exports authenticate the complete header as AAD: ASCII magic, three big-endian
+ * Argon2id parameters (memory in KiB, passes, lanes), 16-byte salt and 12-byte IV.
+ * The header is followed by AES-GCM ciphertext and its 16-byte tag.
+ *
+ * Legacy V2 format (`AUTHX_ENCRYPTED_V2`):
  *
  * MAGIC             "AUTHX_ENCRYPTED_V2\n" (19 bytes)
  * VERSION           1 byte  = 0x02
@@ -36,6 +44,10 @@ class WrongPasswordException : Exception("Wrong password")
  * installs and builds as long as the user knows the password.
  */
 object AuthxFileCrypto {
+    const val V3_MAGIC = "AUTHX_ENCRYPTED_V3\n"
+    private const val ARGON_MEMORY_KIB = 64 * 1024
+    private const val ARGON_PASSES = 3
+    private const val ARGON_LANES = 1
     const val V2_MAGIC = "AUTHX_ENCRYPTED_V2\n"
     const val V1_MAGIC = "AUTHX_ENCRYPTED_V1\n"
     private const val LEGACY_MAGIC_PREFIX = "AUTHX_ENCRYPTED_V"
@@ -57,7 +69,7 @@ object AuthxFileCrypto {
 
     private const val CSV_HEADER = "Title,Username,Website,Password,Notes,TotpSecret,Digits,Period,Algorithm,Type"
 
-    enum class AuthxFormat { V2, V1, CSV, UNSUPPORTED, INVALID }
+    enum class AuthxFormat { V3, V2, V1, CSV, UNSUPPORTED, INVALID }
 
     sealed class ImportResult {
         data class Success(val items: List<VaultItem>) : ImportResult()
@@ -71,6 +83,8 @@ object AuthxFileCrypto {
     fun detectFormat(bytes: ByteArray): AuthxFormat {
         if (bytes.isEmpty()) return AuthxFormat.INVALID
         return when {
+            bytes.startsWith(V3_MAGIC) ->
+                if (validV3Header(bytes)) AuthxFormat.V3 else AuthxFormat.INVALID
             bytes.startsWith(V2_MAGIC) ->
                 if (validateV2Header(bytes)) AuthxFormat.V2 else AuthxFormat.INVALID
             bytes.startsWith(V1_MAGIC) -> AuthxFormat.V1
@@ -80,23 +94,35 @@ object AuthxFileCrypto {
     }
 
     fun encrypt(plainBytes: ByteArray, password: CharArray): ByteArray {
+        require(plainBytes.size <= MAX_FILE_SIZE - V3_MAGIC.length - 12 - MIN_SALT_LENGTH - IV_LENGTH - GCM_TAG_LENGTH)
         val random = SecureRandom()
         val salt = ByteArray(MIN_SALT_LENGTH).also(random::nextBytes)
         val iv = ByteArray(IV_LENGTH).also(random::nextBytes)
-        val key = deriveKey(password, salt, DEFAULT_PBKDF2_ITERATIONS)
+        val header = ByteBuffer.allocate(V3_MAGIC.length + 12 + salt.size + iv.size)
+            .put(V3_MAGIC.toByteArray(StandardCharsets.US_ASCII))
+            .putInt(ARGON_MEMORY_KIB)
+            .putInt(ARGON_PASSES)
+            .putInt(ARGON_LANES)
+            .put(salt)
+            .put(iv)
+            .array()
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_LENGTH_BITS, iv))
-        cipher.updateAAD(headerBytes(DEFAULT_PBKDF2_ITERATIONS, salt, iv))
-        val ciphertext = cipher.doFinal(plainBytes)
-        return ByteArrayOutputStream().use { out ->
-            out.write(V2_MAGIC.toByteArray(StandardCharsets.US_ASCII))
-            out.write(headerBytes(DEFAULT_PBKDF2_ITERATIONS, salt, iv))
-            out.write(ciphertext)
-            out.toByteArray()
-        }
+        initArgonCipher(cipher, Cipher.ENCRYPT_MODE, password, header)
+        return header + cipher.doFinal(plainBytes)
     }
 
     fun decrypt(encrypted: ByteArray, password: CharArray): ByteArray {
+        if (encrypted.startsWith(V3_MAGIC)) {
+            if (!validV3Header(encrypted)) throw InvalidFileException()
+            val size = V3_MAGIC.length + 12 + MIN_SALT_LENGTH + IV_LENGTH
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            initArgonCipher(cipher, Cipher.DECRYPT_MODE, password, encrypted.copyOf(size))
+            return try {
+                cipher.doFinal(encrypted, size, encrypted.size - size)
+            } catch (e: AEADBadTagException) {
+                throw WrongPasswordException()
+            }
+        }
         val header = parseV2Header(encrypted) ?: throw InvalidFileException()
         val key = deriveKey(password, header.salt, header.iterations)
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -106,6 +132,40 @@ object AuthxFileCrypto {
             return cipher.doFinal(header.ciphertext)
         } catch (e: AEADBadTagException) {
             throw WrongPasswordException()
+        }
+    }
+
+    private fun validV3Header(bytes: ByteArray): Boolean {
+        val offset = V3_MAGIC.length
+        return bytes.size in (offset + 12 + MIN_SALT_LENGTH + IV_LENGTH + GCM_TAG_LENGTH)..MAX_FILE_SIZE &&
+            readInt(bytes, offset) == ARGON_MEMORY_KIB &&
+            readInt(bytes, offset + 4) == ARGON_PASSES &&
+            readInt(bytes, offset + 8) == ARGON_LANES
+    }
+
+    private fun initArgonCipher(cipher: Cipher, mode: Int, password: CharArray, header: ByteArray) {
+        val fields = ByteBuffer.wrap(header).apply { position(V3_MAGIC.length) }
+        val memory = fields.int
+        val passes = fields.int
+        val lanes = fields.int
+        val salt = ByteArray(MIN_SALT_LENGTH).also { fields.get(it) }
+        val iv = ByteArray(IV_LENGTH).also { fields.get(it) }
+        val params = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+            .withVersion(Argon2Parameters.ARGON2_VERSION_13)
+            .withMemoryAsKB(memory)
+            .withIterations(passes)
+            .withParallelism(lanes)
+            .withSalt(salt)
+            .build()
+        val key = ByteArray(KEY_LENGTH_BITS / 8)
+        val passwordBytes = PasswordConverter.UTF8.convert(password)
+        try {
+            Argon2BytesGenerator().apply { init(params) }.generateBytes(passwordBytes, key)
+            cipher.init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_LENGTH_BITS, iv))
+            cipher.updateAAD(header)
+        } finally {
+            key.fill(0)
+            passwordBytes.fill(0)
         }
     }
 
@@ -135,20 +195,22 @@ object AuthxFileCrypto {
         val items = mutableListOf<VaultItem>()
         if (rows.isEmpty()) return items
         val header = detectHeader(rows[0])
+        val preserveWhitespace = rows[0].joinToString(",") == CSV_HEADER
         val start = if (header != null) 1 else 0
         for (index in start until rows.size) {
             val row = rows[index]
             if (row.isEmpty() || row.all { it.isEmpty() }) continue
-            items.add(parseRow(row, header))
+            items.add(parseRow(row, header, preserveWhitespace))
         }
         return items
     }
 
-    private fun parseRow(row: List<String>, header: Map<String, Int>?): VaultItem {
+    private fun parseRow(row: List<String>, header: Map<String, Int>?, preserveWhitespace: Boolean): VaultItem {
         if (header != null) {
             fun col(field: String): String {
                 val position = header[field] ?: return ""
-                return row.getOrNull(position)?.trim() ?: ""
+                val value = row.getOrNull(position).orEmpty()
+                return if (preserveWhitespace) value else value.trim()
             }
             return VaultItem(
                 title = col("title").ifBlank { "Imported Item" },
@@ -287,7 +349,12 @@ object AuthxFileCrypto {
         val spec = PBEKeySpec(password, salt, iterations, KEY_LENGTH_BITS)
         return try {
             val derived = SecretKeyFactory.getInstance(PBKDF2_ALGORITHM).generateSecret(spec)
-            SecretKeySpec(derived.encoded, "AES")
+            val bytes = derived.encoded
+            try {
+                SecretKeySpec(bytes, "AES")
+            } finally {
+                bytes.fill(0)
+            }
         } finally {
             spec.clearPassword()
         }

@@ -8,12 +8,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 class AuthxFileCryptoTest {
 
-    private val magic = AuthxFileCrypto.V2_MAGIC
-    private val saltLenIndex = magic.length + 1 + 4
-    private val ivLenIndex = magic.length + 1 + 4 + 1 + MIN_SALT
+    private val magic = AuthxFileCrypto.V3_MAGIC
+    private val saltIndex = magic.length + 12
 
     private fun sampleItems(): List<VaultItem> = listOf(
         VaultItem(
@@ -32,7 +36,7 @@ class AuthxFileCryptoTest {
             title = "银行 日本語 🎌 café, emoji e vírgulas",
             username = "usuario",
             websiteUrl = "https://example.com",
-            password = "P@ss ção 密码 ünïcode",
+            password = " P@ss ção 密码 ünïcode ",
             notes = "linha com crlf\r\n",
             totpSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
             digits = 8,
@@ -74,7 +78,7 @@ class AuthxFileCryptoTest {
     fun exportAndImportWithCorrectPassword() {
         val expected = sampleItems()
         val bytes = encryptItems(expected, "senha-secreta-123")
-        assertEquals(AuthxFileCrypto.AuthxFormat.V2, AuthxFileCrypto.detectFormat(bytes))
+        assertEquals(AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.detectFormat(bytes))
         assertItemsEqual(expected, decryptCsv(bytes, "senha-secreta-123"))
     }
 
@@ -97,14 +101,14 @@ class AuthxFileCryptoTest {
     }
 
     @Test
-    fun corruptedSaltLengthIsInvalidFile() {
+    fun corruptedMemoryParameterIsInvalidFile() {
         val bytes = encryptItems(sampleItems(), "senha")
         val corrupted = bytes.copyOf()
-        corrupted[saltLenIndex] = 0
+        corrupted[magic.length] = 1
         assertEquals(AuthxFileCrypto.AuthxFormat.INVALID, AuthxFileCrypto.detectFormat(corrupted))
 
         val tooLarge = bytes.copyOf()
-        tooLarge[saltLenIndex] = 200.toByte()
+        tooLarge[magic.length + 1] = 100
         assertEquals(AuthxFileCrypto.AuthxFormat.INVALID, AuthxFileCrypto.detectFormat(tooLarge))
     }
 
@@ -119,7 +123,7 @@ class AuthxFileCryptoTest {
     fun truncatedCiphertextFailsAuthentication() {
         val bytes = encryptItems(sampleItems(), "senha")
         val truncated = bytes.copyOf(bytes.size - 8)
-        assertEquals(AuthxFileCrypto.AuthxFormat.V2, AuthxFileCrypto.detectFormat(truncated))
+        assertEquals(AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.detectFormat(truncated))
         val exception = runCatching { decryptCsv(truncated, "senha") }.exceptionOrNull()
         assertNotNull(exception)
         assertTrue(exception is WrongPasswordException)
@@ -138,7 +142,7 @@ class AuthxFileCryptoTest {
 
     @Test
     fun unsupportedVersionIsDetected() {
-        val bytes = "AUTHX_ENCRYPTED_V3\nresto-do-arquivo".toByteArray(StandardCharsets.US_ASCII)
+        val bytes = "AUTHX_ENCRYPTED_V9\nresto-do-arquivo".toByteArray(StandardCharsets.US_ASCII)
         assertEquals(AuthxFileCrypto.AuthxFormat.UNSUPPORTED, AuthxFileCrypto.detectFormat(bytes))
 
         val v1 = "AUTHX_ENCRYPTED_V1\n".toByteArray(StandardCharsets.US_ASCII)
@@ -146,16 +150,16 @@ class AuthxFileCryptoTest {
     }
 
     @Test
-    fun invalidIvLengthIsInvalidFile() {
+    fun invalidParallelismIsInvalidFile() {
         val bytes = encryptItems(sampleItems(), "senha")
         val corrupted = bytes.copyOf()
-        corrupted[ivLenIndex] = 13
+        corrupted[magic.length + 11] = 13
         assertEquals(AuthxFileCrypto.AuthxFormat.INVALID, AuthxFileCrypto.detectFormat(corrupted))
     }
 
     @Test
     fun emptyCiphertextIsInvalidFile() {
-        val headerOnly = buildHeaderOnlyBytes()
+        val headerOnly = encryptItems(emptyList(), "senha").copyOf(saltIndex + 16 + 12)
         assertEquals(AuthxFileCrypto.AuthxFormat.INVALID, AuthxFileCrypto.detectFormat(headerOnly))
     }
 
@@ -174,7 +178,7 @@ class AuthxFileCryptoTest {
     fun saltTamperingFailsGcmAuthentication() {
         val bytes = encryptItems(sampleItems(), "senha")
         val corrupted = bytes.copyOf()
-        corrupted[saltLenIndex + 1] = (corrupted[saltLenIndex + 1].toInt() xor 0x01).toByte()
+        corrupted[saltIndex] = (corrupted[saltIndex].toInt() xor 0x01).toByte()
         val exception = runCatching { decryptCsv(corrupted, "senha") }.exceptionOrNull()
         assertNotNull(exception)
         assertTrue(exception is WrongPasswordException)
@@ -278,22 +282,30 @@ class AuthxFileCryptoTest {
         assertEquals("p@ss123", parsed[0].password)
     }
 
-    private fun buildHeaderOnlyBytes(): ByteArray {
+    @Test
+    fun importsLegacyV2With600kIterations() {
+        val password = "senha-legada"
+        val salt = ByteArray(16) { it.toByte() }
+        val iv = ByteArray(12) { (it + 10).toByte() }
         val out = ByteArrayOutputStream()
-        out.write(magic.toByteArray(StandardCharsets.US_ASCII))
         out.write(2)
         out.write((600_000 ushr 24) and 0xFF)
         out.write((600_000 ushr 16) and 0xFF)
         out.write((600_000 ushr 8) and 0xFF)
         out.write(600_000 and 0xFF)
         out.write(16)
-        out.write(ByteArray(16) { it.toByte() })
+        out.write(salt)
         out.write(12)
-        out.write(ByteArray(12) { (it + 10).toByte() })
-        return out.toByteArray()
-    }
-
-    private companion object {
-        const val MIN_SALT = 16
+        out.write(iv)
+        val spec = PBEKeySpec(password.toCharArray(), salt, 600_000, 256)
+        val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key.encoded, "AES"), GCMParameterSpec(128, iv))
+        val header = out.toByteArray()
+        cipher.updateAAD(header)
+        val payload = AuthxFileCrypto.buildCsv(sampleItems()).toByteArray(StandardCharsets.UTF_8)
+        val bytes = AuthxFileCrypto.V2_MAGIC.toByteArray(StandardCharsets.US_ASCII) + header + cipher.doFinal(payload)
+        assertEquals(AuthxFileCrypto.AuthxFormat.V2, AuthxFileCrypto.detectFormat(bytes))
+        assertItemsEqual(sampleItems(), decryptCsv(bytes, password))
     }
 }

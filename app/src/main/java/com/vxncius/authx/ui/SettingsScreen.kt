@@ -155,7 +155,7 @@ fun SettingsDrawerContent(
     ) { uri ->
         uri?.let {
             when (CsvHandler.detectFormat(context, it)) {
-                AuthxFileCrypto.AuthxFormat.V2 -> {
+                AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.AuthxFormat.V2 -> {
                     pendingImportUri = it
                     importDialogVisible = true
                 }

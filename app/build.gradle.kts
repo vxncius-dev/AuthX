@@ -100,6 +100,8 @@ dependencies {
     implementation("dev.turingcomplete:kotlin-onetimepassword:2.1.0")
     implementation("commons-codec:commons-codec:1.15")
 
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
+
     // CameraX for QR scanning
     val camerax_version = "1.3.1"
     implementation("androidx.camera:camera-core:$camerax_version")
