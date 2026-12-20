@@ -30,12 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -52,7 +46,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.vxncius.authx.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -206,10 +203,15 @@ fun SettingsDrawerContent(
                 .verticalScroll(scrollState)
                 .padding(bottom = 110.dp)
         ) {
-            AuthXHeader(title = "Configurações", bottomPadding = 18.dp)
+            AuthXHeaderRow(topPadding = 8.dp, bottomPadding = 8.dp, title = {
+                Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
+                    Text("Configurações", style = MaterialTheme.typography.titleMedium, color = AuthXColors.TextPrimary)
+                }
+            }, actions = {})
+            SettingsGroupTitle("PREENCHIMENTO AUTOMÁTICO")
             SettingsLinkRow(
                 title = if (isDefaultProvider) "Preenchimento automático ativo" else "Ativar preenchimento automático",
-                icon = if (isDefaultProvider) Icons.Default.Check else Icons.Default.Key,
+                icon = R.drawable.huge_key_01,
                 enabled = !isDefaultProvider,
                 onClick = {
                     if (!isDefaultProvider) {
@@ -224,9 +226,10 @@ fun SettingsDrawerContent(
                 }
             )
 
+            SettingsGroupTitle("BACKUP")
             SettingsLinkRow(
                 title = "Importar arquivo",
-                icon = Icons.Default.FileUpload
+                icon = R.drawable.huge_file_import
             ) {
                 testBackup = false
                 importLauncher.launch(
@@ -242,7 +245,7 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Testar backup",
-                icon = Icons.Default.FileUpload
+                icon = R.drawable.huge_file_validation
             ) {
                 testBackup = true
                 importLauncher.launch(arrayOf("*/*"))
@@ -250,26 +253,31 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Exportar arquivo",
-                icon = Icons.Default.FileDownload
+                icon = R.drawable.huge_file_export
             ) {
                 exportDialogVisible = true
             }
 
-            SettingsLinkRow("Termos e condições", icon = Icons.AutoMirrored.Filled.OpenInNew) {
+            SettingsGroupTitle("LEGAL E PROJETO")
+            SettingsLinkRow("Página do projeto", icon = R.drawable.huge_link_01) {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com/authx/")))
+            }
+
+            SettingsLinkRow("Termos e condições", icon = R.drawable.huge_file_01) {
                 onNavigateToWebView(
                     "file:///android_asset/termos_uso.html",
                     "Termos e condições"
                 )
             }
 
-            SettingsLinkRow("Privacidade", icon = Icons.AutoMirrored.Filled.OpenInNew) {
+            SettingsLinkRow("Privacidade", icon = R.drawable.huge_square_lock_02) {
                 onNavigateToWebView(
                     "file:///android_asset/politica_privacidade.html",
                     "Privacidade"
                 )
             }
 
-            SettingsLinkRow("Enviar feedback", icon = Icons.Default.Email) {
+            SettingsLinkRow("Enviar feedback", icon = R.drawable.huge_bug_01) {
                 val intent = Intent(Intent.ACTION_SENDTO).apply {
                     data = Uri.parse(
                         "mailto:vxncius@hotmail.com?subject=${
@@ -282,10 +290,14 @@ fun SettingsDrawerContent(
                 runCatching { context.startActivity(intent) }
             }
 
-            SettingsLinkRow("Portfolio", icon = Icons.AutoMirrored.Filled.OpenInNew) {
+            SettingsLinkRow("Portfólio", icon = R.drawable.huge_source_code) {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com"))
                 runCatching { context.startActivity(intent) }
             }
+            SettingsLinkRow("Licença", icon = R.drawable.huge_license) {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com/authx/#legal-licenca")))
+            }
+
         }
 
         Column(
@@ -298,19 +310,19 @@ fun SettingsDrawerContent(
         ) {
             Text(
                 text = "Versão $versionName - AuthX",
-                color = AuthXColors.TextTertiary,
+                color = AuthXColors.TextSecondary,
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 12.sp
+                    fontSize = 11.sp
                 ),
                 fontFamily = Poppins,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Copyright © 2026 Vxncius - Todos os direitos reservados.",
                 color = AuthXColors.TextTertiary.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 12.sp
+                    fontSize = 11.sp
                 ),
                 fontFamily = Poppins,
                 textAlign = TextAlign.Center
@@ -365,9 +377,20 @@ private fun getAppVersionName(
 }
 
 @Composable
+private fun SettingsGroupTitle(title: String) {
+    Text(
+        text = title,
+        modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 6.dp),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = AuthXColors.TextSecondary
+    )
+}
+
+@Composable
 private fun SettingsLinkRow(
     title: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
@@ -378,7 +401,7 @@ private fun SettingsLinkRow(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = AuthXColors.TextSecondary, modifier = Modifier.size(24.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = AuthXColors.TextSecondary, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(16.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, color = AuthXColors.TextPrimary)
     }
