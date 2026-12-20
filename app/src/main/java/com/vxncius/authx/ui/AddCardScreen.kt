@@ -51,6 +51,8 @@ fun AddCardScreen(
     var expiryDate by remember { mutableStateOf("") }
     var cvv by remember { mutableStateOf("") }
 
+    val validExpiry = expiryDate.isEmpty() ||
+        (expiryDate.length == 5 && expiryDate.take(2).toInt() in 1..12)
     val addFieldColors = OutlinedTextFieldDefaults.colors(
         unfocusedBorderColor = AuthXColors.BorderSubtle,
         focusedBorderColor = AuthXColors.BorderCard,
@@ -69,7 +71,7 @@ fun AddCardScreen(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             OutlinedTextField(
@@ -100,7 +102,13 @@ fun AddCardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = expiryDate,
-                    onValueChange = { expiryDate = it },
+                    onValueChange = { input ->
+                        val digits = input.filter { it in '0'..'9' }.take(4)
+                        expiryDate = if (digits.length <= 2) digits else digits.take(2) + "/" + digits.drop(2)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    isError = expiryDate.length == 5 && !validExpiry,
                     label = { Text("Validade (MM/AA)") },
                     modifier = Modifier.weight(1f),
                     shape = addFieldShape, colors = addFieldColors
@@ -133,7 +141,7 @@ fun AddCardScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                enabled = cardName.isNotBlank() && cardNumber.isNotBlank(),
+                enabled = validExpiry && cardName.isNotBlank() && cardNumber.isNotBlank(),
                 shape = RoundedCornerShape(AuthXRadius.Row),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AuthXColors.TextPrimary,

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -68,7 +70,7 @@ fun AddAddressScreen(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             OutlinedTextField(
@@ -89,6 +91,7 @@ fun AddAddressScreen(
                 )
                 OutlinedTextField(
                     value = number,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     onValueChange = { number = it },
                     label = { Text("Nº") },
                     modifier = Modifier.weight(1f),
@@ -117,6 +120,7 @@ fun AddAddressScreen(
                 value = zip,
                 onValueChange = { zip = it },
                 label = { Text("CEP") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
                 shape = addFieldShape, colors = addFieldColors
             )

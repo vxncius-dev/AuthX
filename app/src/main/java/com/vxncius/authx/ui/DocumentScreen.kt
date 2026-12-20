@@ -30,7 +30,7 @@ fun DocumentScreen(file: String, title: String, onBack: () -> Unit) {
                 Icon(painterResource(R.drawable.md_arrow_back), "Voltar", tint = com.vxncius.authx.ui.theme.AuthXColors.TextPrimary)
             }
         })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             paragraphs.forEach { paragraph ->
                 Text(paragraph, color = Color.Black, style = if (paragraph.matches(Regex("^\\d+\\. .*")) && paragraph.length < 80)

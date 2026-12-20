@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +100,7 @@ fun PasswordGeneratorScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -181,23 +183,22 @@ fun PasswordGeneratorScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Checkbox(checked = useUppercase, onCheckedChange = { useUppercase = it })
-                Text("Letras Maiúsculas (A-Z)", color = AuthXColors.TextPrimary)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Checkbox(checked = useLowercase, onCheckedChange = { useLowercase = it })
-                Text("Letras Minúsculas (a-z)", color = AuthXColors.TextPrimary)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Checkbox(checked = useNumbers, onCheckedChange = { useNumbers = it })
-                Text("Números (0-9)", color = AuthXColors.TextPrimary)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Checkbox(checked = useSymbols, onCheckedChange = { useSymbols = it })
-                Text("Símbolos (!@#$)", color = AuthXColors.TextPrimary)
-            }
+            PasswordOption("Letras Maiúsculas (A-Z)", useUppercase) { useUppercase = it }
+            PasswordOption("Letras Minúsculas (a-z)", useLowercase) { useLowercase = it }
+            PasswordOption("Números (0-9)", useNumbers) { useNumbers = it }
+            PasswordOption("Símbolos (!@#$)", useSymbols) { useSymbols = it }
         }
+    }
+}
+
+@Composable
+private fun PasswordOption(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, modifier = Modifier.weight(1f), color = AuthXColors.TextPrimary)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

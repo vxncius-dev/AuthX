@@ -203,7 +203,7 @@ fun SettingsDrawerContent(
                 .padding(bottom = 110.dp)
         ) {
             AuthXHeader("Configurações")
-            SettingsGroupTitle("PREENCHIMENTO AUTOMÁTICO")
+            SettingsGroupTitle("PREENCHIMENTO AUTOMÁTICO", topPadding = 4.dp)
             SettingsLinkRow(
                 title = if (isDefaultProvider) "Preenchimento automático ativo" else "Ativar preenchimento automático",
                 icon = R.drawable.md_vpn_key,
@@ -387,10 +387,10 @@ private fun getAppVersionName(
 }
 
 @Composable
-private fun SettingsGroupTitle(title: String) {
+private fun SettingsGroupTitle(title: String, topPadding: androidx.compose.ui.unit.Dp = 20.dp) {
     Text(
         text = title,
-        modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 6.dp),
+        modifier = Modifier.padding(start = 20.dp, top = topPadding, bottom = 6.dp),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         color = AuthXColors.TextSecondary

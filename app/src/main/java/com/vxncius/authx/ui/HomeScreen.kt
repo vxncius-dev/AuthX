@@ -67,7 +67,6 @@ import com.vxncius.authx.logic.TotpManager
 import com.vxncius.authx.ui.theme.AuthXColors
 import com.vxncius.authx.ui.theme.AuthXRadius
 import com.vxncius.authx.ui.theme.CardLastDigitsStyle
-import com.vxncius.authx.ui.theme.MaskedValueStyle
 import com.vxncius.authx.ui.theme.OtpCodeStyle
 import com.vxncius.authx.ui.theme.Poppins
 import kotlinx.coroutines.delay
@@ -568,9 +567,10 @@ private fun VaultItemRowState(item: VaultItem) {
             tint = AuthXColors.AccentTeal,
             modifier = Modifier.size(16.dp)
         )
-        else -> Text(
-            text = "••••••",
-            style = MaskedValueStyle
+        else -> Icon(
+            painterResource(R.drawable.md_more_vert),
+            contentDescription = null,
+            tint = AuthXColors.TextSecondary
         )
     }
 }
