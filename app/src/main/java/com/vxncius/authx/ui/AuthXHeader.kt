@@ -34,7 +34,6 @@ fun SubpageTitle(title: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun AuthXHeaderRow(
-    topPadding: Dp = 8.dp,
     bottomPadding: Dp = 14.dp,
     title: @Composable RowScope.() -> Unit,
     actions: @Composable RowScope.() -> Unit
@@ -48,7 +47,7 @@ fun AuthXHeaderRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 8.dp, top = topPadding, bottom = bottomPadding)
+                .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = bottomPadding)
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

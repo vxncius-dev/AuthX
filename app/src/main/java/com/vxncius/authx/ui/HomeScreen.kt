@@ -183,7 +183,6 @@ fun HomeScreen(
             } else {
                 Column {
                     AuthXHeaderRow(
-                        topPadding = 8.dp,
                         bottomPadding = 8.dp,
                         title = {
                             Text(
