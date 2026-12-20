@@ -156,10 +156,9 @@ class MainActivity : AppCompatActivity() {
             val context = androidx.compose.ui.platform.LocalContext.current
             AuthXMaterialTheme {
                 var currentScreen by remember { mutableStateOf("home") }
-                val lightStatusBar = currentScreen == "document" && !isLocked.value
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightStatusBars = lightStatusBar
+                        isAppearanceLightStatusBars = false
                         isAppearanceLightNavigationBars = false
                     }
                 }
@@ -168,7 +167,6 @@ class MainActivity : AppCompatActivity() {
                         .background(AuthXColors.BgBase)
                         .navigationBarsPadding()
                         .imePadding()
-                        .background(if (lightStatusBar) Color.White else AuthXColors.BgBase)
                         .statusBarsPadding()
                 ) {
                     var selectedItemId by remember { mutableStateOf<Int?>(null) }

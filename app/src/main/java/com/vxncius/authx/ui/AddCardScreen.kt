@@ -63,7 +63,7 @@ fun AddCardScreen(
 
     Scaffold(
         topBar = {
-            AuthXHeader("Novo Cartão", bottomPadding = 0.dp)
+            AuthXHeader("Novo Cartão")
         }
     ) { padding ->
         Column(

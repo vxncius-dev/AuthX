@@ -202,15 +202,11 @@ fun SettingsDrawerContent(
                 .verticalScroll(scrollState)
                 .padding(bottom = 110.dp)
         ) {
-            AuthXHeaderRow(topPadding = 8.dp, bottomPadding = 8.dp, title = {
-                Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
-                    Text("Configurações", style = MaterialTheme.typography.titleMedium, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AuthXColors.TextPrimary)
-                }
-            }, actions = {})
+            AuthXHeader("Configurações")
             SettingsGroupTitle("PREENCHIMENTO AUTOMÁTICO")
             SettingsLinkRow(
                 title = if (isDefaultProvider) "Preenchimento automático ativo" else "Ativar preenchimento automático",
-                icon = R.drawable.ph_key,
+                icon = R.drawable.md_vpn_key,
                 enabled = !isDefaultProvider,
                 onClick = {
                     if (!isDefaultProvider) {
@@ -234,7 +230,7 @@ fun SettingsDrawerContent(
                 }.padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.ph_fingerprint), null, tint = AuthXColors.TextSecondary)
+                Icon(painterResource(R.drawable.md_fingerprint), null, tint = AuthXColors.TextSecondary)
                 Spacer(Modifier.width(16.dp))
                 Text("Autenticar para preencher", modifier = Modifier.weight(1f), fontSize = 15.sp, color = AuthXColors.TextPrimary)
                 androidx.compose.material3.Switch(checked = requireAuth, onCheckedChange = null)
@@ -243,7 +239,7 @@ fun SettingsDrawerContent(
             SettingsGroupTitle("BACKUP")
             SettingsLinkRow(
                 title = "Importar arquivo",
-                icon = R.drawable.ph_download_simple
+                icon = R.drawable.md_file_download
             ) {
                 testBackup = false
                 importLauncher.launch(
@@ -259,7 +255,7 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Testar backup",
-                icon = R.drawable.ph_file_magnifying_glass
+                icon = R.drawable.md_find_in_page
             ) {
                 testBackup = true
                 importLauncher.launch(arrayOf("*/*"))
@@ -267,31 +263,31 @@ fun SettingsDrawerContent(
 
             SettingsLinkRow(
                 title = "Exportar arquivo",
-                icon = R.drawable.ph_upload_simple
+                icon = R.drawable.md_file_upload
             ) {
                 exportDialogVisible = true
             }
 
             SettingsGroupTitle("LEGAL E PROJETO")
-            SettingsLinkRow("Página do projeto", icon = R.drawable.ph_link) {
+            SettingsLinkRow("Página do projeto", icon = R.drawable.md_link) {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com/authx/")))
             }
 
-            SettingsLinkRow("Termos e condições", icon = R.drawable.ph_file_text) {
+            SettingsLinkRow("Termos e condições", icon = R.drawable.md_description) {
                 onOpenDocument(
                     "terms.txt",
                     "Termos e condições"
                 )
             }
 
-            SettingsLinkRow("Privacidade", icon = R.drawable.ph_lock_simple) {
+            SettingsLinkRow("Privacidade", icon = R.drawable.md_lock) {
                 onOpenDocument(
                     "privacy.txt",
                     "Privacidade"
                 )
             }
 
-            SettingsLinkRow("Enviar feedback", icon = R.drawable.ph_bug) {
+            SettingsLinkRow("Enviar feedback", icon = R.drawable.md_bug_report) {
                 val intent = Intent(Intent.ACTION_SENDTO).apply {
                     data = Uri.parse(
                         "mailto:vxncius@hotmail.com?subject=${
@@ -304,11 +300,11 @@ fun SettingsDrawerContent(
                 runCatching { context.startActivity(intent) }
             }
 
-            SettingsLinkRow("Portfólio", icon = R.drawable.ph_code) {
+            SettingsLinkRow("Portfólio", icon = R.drawable.md_code) {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com"))
                 runCatching { context.startActivity(intent) }
             }
-            SettingsLinkRow("Licença", icon = R.drawable.ph_scroll) {
+            SettingsLinkRow("Licença", icon = R.drawable.md_article) {
                 onOpenDocument("license.txt", "Licença")
             }
 
@@ -331,7 +327,7 @@ fun SettingsDrawerContent(
                 fontFamily = Poppins,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "Copyright © 2026 Vxncius - Todos os direitos reservados.",
                 color = AuthXColors.TextTertiary.copy(alpha = 0.8f),
@@ -415,7 +411,7 @@ private fun SettingsLinkRow(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = AuthXColors.TextSecondary, modifier = Modifier.size(24.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = AuthXColors.TextSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(16.dp))
         Text(title, fontSize = 15.sp, style = MaterialTheme.typography.bodyLarge, color = AuthXColors.TextPrimary)
     }
@@ -428,7 +424,7 @@ private fun PasswordVisibilityIcon(
 ) {
     IconButton(onClick = onToggle) {
         Icon(
-            painter = painterResource(if (visible) R.drawable.ph_eye_slash else R.drawable.ph_eye),
+            painter = painterResource(if (visible) R.drawable.md_visibility_off else R.drawable.md_visibility),
             contentDescription = if (visible) "Ocultar senha" else "Mostrar senha",
             tint = AuthXColors.TextSecondary
         )

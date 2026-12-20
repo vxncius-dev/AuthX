@@ -171,13 +171,13 @@ fun HomeScreen(
                     },
                     actions = {
                         IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(painterResource(R.drawable.ph_trash), contentDescription = "Excluir selecionados", tint = AuthXColors.DangerRed)
+                            Icon(painterResource(R.drawable.md_delete), contentDescription = "Excluir selecionados", tint = AuthXColors.DangerRed)
                         }
                         IconButton(onClick = {
                             selectionMode = false
                             selectedItems = emptySet()
                         }) {
-                            Icon(painterResource(R.drawable.ph_x), contentDescription = "Cancelar", tint = AuthXColors.TextPrimary)
+                            Icon(painterResource(R.drawable.md_close), contentDescription = "Cancelar", tint = AuthXColors.TextPrimary)
                         }
                     }
                 )
@@ -198,7 +198,7 @@ fun HomeScreen(
                         },
                         actions = {
                             IconButton(onClick = onSettingsClick) {
-                                Icon(painterResource(R.drawable.ph_list), contentDescription = "Abrir menu", tint = AuthXColors.TextPrimary)
+                                Icon(painterResource(R.drawable.md_menu), contentDescription = "Abrir menu", tint = AuthXColors.TextPrimary)
                             }
                         }
                     )
@@ -209,11 +209,11 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 4.dp),
                         placeholder = { Text("Pesquisar", color = AuthXColors.TextTertiary) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ph_magnifying_glass), contentDescription = null, tint = AuthXColors.TextTertiary) },
+                        leadingIcon = { Icon(painterResource(R.drawable.md_search), contentDescription = null, tint = AuthXColors.TextTertiary) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { onSearchQueryChange("") }) {
-                                    Icon(painterResource(R.drawable.ph_x), contentDescription = "Limpar", tint = AuthXColors.TextSecondary)
+                                    Icon(painterResource(R.drawable.md_close), contentDescription = "Limpar", tint = AuthXColors.TextSecondary)
                                 }
                             }
                         },
@@ -251,19 +251,19 @@ fun HomeScreen(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            FabMenuAction("Gerar senha", R.drawable.ph_password) {
+                            FabMenuAction("Gerar senha", R.drawable.md_password) {
                                 showFabMenu = false
                                 onGeneratePasswordClick()
                             }
-                            FabMenuAction("Novo endereço", R.drawable.ph_house) {
+                            FabMenuAction("Novo endereço", R.drawable.md_home) {
                                 showFabMenu = false
                                 onAddAddressClick()
                             }
-                            FabMenuAction("Novo cartão", R.drawable.ph_credit_card) {
+                            FabMenuAction("Novo cartão", R.drawable.md_credit_card) {
                                 showFabMenu = false
                                 onAddCardClick()
                             }
-                            FabMenuAction("Nova senha", R.drawable.ph_key) {
+                            FabMenuAction("Nova senha", R.drawable.md_vpn_key) {
                                 showFabMenu = false
                                 onAddClick()
                             }
@@ -277,9 +277,9 @@ fun HomeScreen(
                         modifier = Modifier.size(60.dp)
                     ) {
                         Icon(
-                            painter = painterResource(if (showFabMenu) R.drawable.ph_x else R.drawable.ph_plus),
+                            painter = painterResource(if (showFabMenu) R.drawable.md_close else R.drawable.md_add),
                             contentDescription = if (showFabMenu) "Fechar menu" else "Novo item",
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }
@@ -417,7 +417,7 @@ private fun SectionHeader(
             )
         }
         Icon(
-            painter = painterResource(if (expanded) R.drawable.ph_caret_up else R.drawable.ph_caret_down),
+            painter = painterResource(if (expanded) R.drawable.md_expand_less else R.drawable.md_expand_more),
             contentDescription = null,
             tint = AuthXColors.TextSecondary
         )
@@ -563,10 +563,10 @@ private fun VaultItemRowState(item: VaultItem) {
             }
         }
         "ADDRESS" -> Icon(
-            painterResource(R.drawable.ph_check),
+            painterResource(R.drawable.md_check),
             contentDescription = null,
             tint = AuthXColors.AccentTeal,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
         else -> Text(
             text = "••••••",

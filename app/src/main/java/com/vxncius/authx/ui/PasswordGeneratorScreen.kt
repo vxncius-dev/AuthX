@@ -3,6 +3,10 @@ package com.vxncius.authx.ui
 import androidx.compose.ui.res.painterResource
 import com.vxncius.authx.R
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +46,7 @@ import com.vxncius.authx.ui.theme.AuthXRadius
 import com.vxncius.authx.ui.theme.Poppins
 import kotlin.random.Random
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PasswordGeneratorScreen(
     onBack: () -> Unit
@@ -131,7 +136,7 @@ fun PasswordGeneratorScreen(
                             },
                             enabled = generatedPassword.isNotBlank()
                         ) {
-                            Icon(painterResource(R.drawable.ph_copy), contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
+                            Icon(painterResource(R.drawable.md_content_copy), contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -164,7 +169,16 @@ fun PasswordGeneratorScreen(
                 value = length,
                 onValueChange = { length = it },
                 valueRange = 8f..32f,
-                steps = 24,
+                steps = 23,
+                thumb = {
+                    Box(Modifier.size(18.dp).background(AuthXColors.AccentTeal, CircleShape))
+                },
+                track = {
+                    Box(Modifier.fillMaxWidth().height(4.dp).background(AuthXColors.BorderCard, CircleShape)) {
+                        Box(Modifier.fillMaxWidth((length - 8f) / 24f).height(4.dp)
+                            .background(AuthXColors.AccentTeal, CircleShape))
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

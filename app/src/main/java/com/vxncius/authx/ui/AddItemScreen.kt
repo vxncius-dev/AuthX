@@ -76,7 +76,7 @@ fun AddItemScreen(
     }
     Scaffold(
         topBar = {
-            AuthXHeader("Adicionar Item", bottomPadding = 0.dp)
+            AuthXHeader("Adicionar Item")
         }
     ) { padding ->
         Column(
@@ -140,7 +140,7 @@ fun AddItemScreen(
                             permissionLauncher.launch(Manifest.permission.CAMERA)
                         }
                     }) {
-                        Icon(painterResource(R.drawable.ph_qr_code), contentDescription = "Escanear QR TOTP")
+                        Icon(painterResource(R.drawable.md_qr_code), contentDescription = "Escanear QR TOTP")
                     }
                 }
             )

@@ -23,12 +23,13 @@ fun DocumentScreen(file: String, title: String, onBack: () -> Unit) {
     }
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().background(Color.White)) {
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        AuthXHeaderRow(bottomPadding = 8.dp, title = {
+            SubpageTitle(title, Modifier.weight(1f))
+        }, actions = {
             IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.ph_arrow_left), "Voltar", tint = Color.Black)
+                Icon(painterResource(R.drawable.md_arrow_back), "Voltar", tint = com.vxncius.authx.ui.theme.AuthXColors.TextPrimary)
             }
-            Text(title, color = Color.Black, style = MaterialTheme.typography.titleLarge)
-        }
+        })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             paragraphs.forEach { paragraph ->

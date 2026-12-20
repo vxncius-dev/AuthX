@@ -62,7 +62,7 @@ fun AddAddressScreen(
 
     Scaffold(
         topBar = {
-            AuthXHeader("Novo Endereço", bottomPadding = 0.dp)
+            AuthXHeader("Novo Endereço")
         }
     ) { padding ->
         Column(

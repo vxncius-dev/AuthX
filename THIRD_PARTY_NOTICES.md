@@ -36,7 +36,7 @@ externos; não há contas, telemetria, anúncios ou sincronização remota. A ba
 | Fonte Space Grotesk | — | SIL Open Font License 1.1 | Florian Karsten |
 | Fonte IBM Plex Mono | — | SIL Open Font License 1.1 | IBM Corp. |
 | Fonte Young Serif | — | SIL Open Font License 1.1 | Bonkers Type Foundry |
-| Phosphor Icons (vetores locais) | Regular | MIT | Phosphor Icons |
+| Material Icons (vetores locais) | Filled | Apache License 2.0 | Google |
 | Fonte Poppins | — | SIL Open Font License 1.1 | Indian Type Foundry |
 | Fonte Cormorant Garamond | — | SIL Open Font License 1.1 | Christian Thalmann |
 

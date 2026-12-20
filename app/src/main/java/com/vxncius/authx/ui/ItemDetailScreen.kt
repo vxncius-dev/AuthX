@@ -129,6 +129,7 @@ fun ItemDetailScreen(
     Scaffold(
         topBar = {
             AuthXHeaderRow(
+                bottomPadding = 8.dp,
                 title = { 
                     if (isEditing) {
                         TextField(
@@ -144,14 +145,7 @@ fun ItemDetailScreen(
                             )
                         )
                     } else {
-                        Text(
-                            text = item.title,
-                            color = AuthXColors.TextPrimary,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontFamily = Poppins,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
+                        SubpageTitle(item.title, Modifier.weight(1f))
                     }
                 },
                 actions = {
@@ -160,14 +154,14 @@ fun ItemDetailScreen(
                             onUpdate(editedItem)
                             isEditing = false
                         }) {
-                            Icon(painterResource(R.drawable.ph_check), contentDescription = "Salvar", tint = AuthXColors.AccentTeal)
+                            Icon(painterResource(R.drawable.md_check), contentDescription = "Salvar", tint = AuthXColors.AccentTeal)
                         }
                     } else {
                         IconButton(onClick = { isEditing = true }) {
-                            Icon(painterResource(R.drawable.ph_pencil_simple), contentDescription = "Editar", tint = AuthXColors.TextPrimary)
+                            Icon(painterResource(R.drawable.md_edit), contentDescription = "Editar", tint = AuthXColors.TextPrimary)
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(painterResource(R.drawable.ph_trash), contentDescription = "Excluir", tint = AuthXColors.DangerRed)
+                            Icon(painterResource(R.drawable.md_delete), contentDescription = "Excluir", tint = AuthXColors.DangerRed)
                         }
                     }
                 }
@@ -234,7 +228,7 @@ fun ItemDetailScreen(
                             IconButton(onClick = {
                                 openScanner()
                             }) {
-                                Icon(painterResource(R.drawable.ph_qr_code), contentDescription = "Escanear QR", tint = AuthXColors.TextSecondary)
+                                Icon(painterResource(R.drawable.md_qr_code), contentDescription = "Escanear QR", tint = AuthXColors.TextSecondary)
                             }
                         }
                     )
@@ -278,7 +272,7 @@ TotpRing(remainingSeconds = timeRemaining, period = item.period, modifier = Modi
                         contentColor = AuthXColors.BgBase
                     )
                 ) {
-                    Icon(painterResource(R.drawable.ph_plus), contentDescription = null)
+                    Icon(painterResource(R.drawable.md_add), contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Adicionar 2FA (TOTP)")
                 }
@@ -324,7 +318,7 @@ fun EditableDetailField(
                 trailingIcon = if (isPassword) {
                     {
                         IconButton(onClick = onToggleVisibility) {
-                            Icon(painterResource(if (showPassword) R.drawable.ph_eye_slash else R.drawable.ph_eye), null, tint = AuthXColors.TextSecondary)
+                            Icon(painterResource(if (showPassword) R.drawable.md_visibility_off else R.drawable.md_visibility), null, tint = AuthXColors.TextSecondary)
                         }
                     }
                 } else null
@@ -350,12 +344,12 @@ fun EditableDetailField(
                 )
                 if (isPassword) {
                     IconButton(onClick = onToggleVisibility) {
-                        Icon(painterResource(if (showPassword) R.drawable.ph_eye_slash else R.drawable.ph_eye), null, tint = AuthXColors.TextSecondary)
+                        Icon(painterResource(if (showPassword) R.drawable.md_visibility_off else R.drawable.md_visibility), null, tint = AuthXColors.TextSecondary)
                     }
                 }
                 if (value.isNotEmpty()) {
                     IconButton(onClick = onCopy) {
-                        Icon(painterResource(R.drawable.ph_copy), contentDescription = "Copiar", tint = AuthXColors.TextSecondary)
+                        Icon(painterResource(R.drawable.md_content_copy), contentDescription = "Copiar", tint = AuthXColors.TextSecondary)
                     }
                 }
             }
