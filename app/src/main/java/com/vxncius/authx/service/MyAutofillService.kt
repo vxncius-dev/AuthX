@@ -15,6 +15,9 @@ import android.util.Log
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
 import android.widget.RemoteViews
+import android.os.Build
+import android.service.autofill.Field
+import android.service.autofill.Presentations
 import com.vxncius.authx.data.AppDatabase
 import com.vxncius.authx.data.VaultItem
 import kotlinx.coroutines.CoroutineScope
@@ -186,6 +189,19 @@ class MyAutofillService : AutofillService() {
         return score
     }
 
+    private fun Dataset.Builder.setPresentedValue(
+        id: AutofillId,
+        value: AutofillValue,
+        presentation: RemoteViews
+    ): Dataset.Builder {
+        if (Build.VERSION.SDK_INT >= 33) {
+            val presentations = Presentations.Builder().setMenuPresentation(presentation).build()
+            return setField(id, Field.Builder().setValue(value).setPresentations(presentations).build())
+        }
+        @Suppress("DEPRECATION") // API 26-32 uses per-field RemoteViews.
+        return setValue(id, value, presentation)
+    }
+
     private fun buildDatasetForItem(parser: AutofillStructureParser, item: VaultItem): Dataset? {
         val datasetBuilder = Dataset.Builder()
         val presentation = buildPresentation("AuthX: ${item.title}")
@@ -193,7 +209,7 @@ class MyAutofillService : AutofillService() {
 
         fun setText(id: AutofillId?, value: String) {
             if (id != null && value.isNotBlank()) {
-                datasetBuilder.setValue(id, AutofillValue.forText(value), presentation)
+                datasetBuilder.setPresentedValue(id, AutofillValue.forText(value), presentation)
                 values++
             }
         }
@@ -237,7 +253,7 @@ class MyAutofillService : AutofillService() {
 
         return runCatching {
             Dataset.Builder()
-                .setValue(
+                .setPresentedValue(
                     passwordId,
                     AutofillValue.forText(generatePassword()),
                     buildPresentation("AuthX: gerar senha forte")

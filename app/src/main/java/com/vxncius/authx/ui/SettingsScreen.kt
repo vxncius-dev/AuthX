@@ -38,7 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -262,14 +262,14 @@ fun SettingsDrawerContent(
                 exportDialogVisible = true
             }
 
-            SettingsLinkRow("Termos e condições", icon = Icons.Default.OpenInNew) {
+            SettingsLinkRow("Termos e condições", icon = Icons.AutoMirrored.Filled.OpenInNew) {
                 onNavigateToWebView(
                     "file:///android_asset/termos_uso.html",
                     "Termos e condições"
                 )
             }
 
-            SettingsLinkRow("Privacidade", icon = Icons.Default.OpenInNew) {
+            SettingsLinkRow("Privacidade", icon = Icons.AutoMirrored.Filled.OpenInNew) {
                 onNavigateToWebView(
                     "file:///android_asset/politica_privacidade.html",
                     "Privacidade"
@@ -289,7 +289,7 @@ fun SettingsDrawerContent(
                 runCatching { context.startActivity(intent) }
             }
 
-            SettingsLinkRow("Portfolio", icon = Icons.Default.OpenInNew) {
+            SettingsLinkRow("Portfolio", icon = Icons.AutoMirrored.Filled.OpenInNew) {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://vxncius.com"))
                 runCatching { context.startActivity(intent) }
             }

@@ -18,7 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.toArgb
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         }
         db = AppDatabase.getDatabase(this, dbPassphrase)
         splashScreen.setKeepOnScreenCondition { false }
+        enableEdgeToEdge()
         setupContent()
     }
     override fun onSaveInstanceState(outState: Bundle) {
@@ -155,12 +157,22 @@ class MainActivity : AppCompatActivity() {
             var pressBackTime by remember { mutableStateOf(0L) }
             val context = androidx.compose.ui.platform.LocalContext.current
             AuthXMaterialTheme {
+                var currentScreen by remember { mutableStateOf("home") }
+                val lightStatusBar = currentScreen == "webview" && !isLocked.value
                 SideEffect {
-                    window.statusBarColor = AuthXColors.BgBase.toArgb()
-                    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = lightStatusBar
+                        isAppearanceLightNavigationBars = false
+                    }
                 }
-                Box(modifier = Modifier.fillMaxSize()) {
-                    var currentScreen by remember { mutableStateOf("home") }
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                        .background(AuthXColors.BgBase)
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .background(if (lightStatusBar) Color.White else AuthXColors.BgBase)
+                        .statusBarsPadding()
+                ) {
                     var selectedItemId by remember { mutableStateOf<Int?>(null) }
                     var searchQuery by rememberSaveable { mutableStateOf("") }
                     var webViewUrl by remember { mutableStateOf("") }
