@@ -25,7 +25,7 @@ A arquitetura segue o princípio de *defesa em profundidade*:
 
 > O app não envia dados do cofre para fora do dispositivo. O modelo de leitura de QR e as fontes Poppins e Cormorant Garamond estão incluídos no APK.
 
-Consulte a [Política de Privacidade](app/src/main/assets/politica_privacidade.html), os [Termos de Uso](app/src/main/assets/termos_uso.html) e os [Avisos de Terceiros](THIRD_PARTY_NOTICES.md).
+Consulte a [Política de Privacidade](app/src/main/assets/privacy.txt), os [Termos de Uso](app/src/main/assets/terms.txt) e os [Avisos de Terceiros](THIRD_PARTY_NOTICES.md).
 
 ## Stack
 

@@ -25,6 +25,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".service.AutofillUnlockActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+
         <service
             android:name=".service.MyAutofillService"
             android:label="AuthX Autofill"

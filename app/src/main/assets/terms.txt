@@ -1,0 +1,51 @@
+Termos e Condições de Uso
+
+1. Aceitação dos Termos
+
+Ao baixar, instalar ou utilizar o AuthX, você declara que leu, compreendeu e concorda com estes Termos de Uso. Caso não concorde com alguma condição, interrompa o uso do aplicativo.
+
+2. Sobre o AuthX
+
+O AuthX é um aplicativo Android para armazenamento local de senhas, dados de cartões, endereços, notas e códigos de autenticação de dois fatores (TOTP). O app também pode oferecer preenchimento automático por meio do serviço de Autofill do Android e gerar senhas fortes.
+
+3. Responsabilidade do Usuário
+
+Você é responsável pelas informações que adiciona ao AuthX e por manter seu dispositivo protegido. Recomendamos utilizar bloqueio de tela, biometria e manter o sistema operacional atualizado.
+
+• Guarde seus backups com cuidado.
+
+• Não compartilhe arquivos exportados com pessoas não confiáveis.
+
+• Confira os dados antes de usar o preenchimento automático em sites ou aplicativos.
+
+4. Armazenamento e Backups
+
+O cofre fica no aparelho e pode ser perdido ao desinstalar o AuthX, limpar os dados do aplicativo ou trocar de aparelho.
+
+O backup .authx protegido por senha pode ser restaurado em outro aparelho com a senha escolhida na exportação. O AuthX não armazena nem recupera essa senha. Backups legados V1 dependem da chave da instalação original.
+
+5. Autofill e Captura de Dados
+
+Ao ativar o AuthX como provedor de preenchimento automático, o Android pode enviar ao aplicativo informações sobre campos de formulários para que o AuthX decida se deve sugerir, preencher ou salvar dados. O AuthX utiliza essas informações para oferecer a funcionalidade solicitada, sem vender dados ou enviá-los para servidores próprios.
+
+6. Serviços e Recursos de Terceiros
+
+Algumas funcionalidades podem depender de recursos do sistema Android ou de bibliotecas usadas pelo aplicativo, como câmera para leitura de QR Code, biometria, banco de dados local criptografado e geração de códigos TOTP.
+
+7. Limitação de Responsabilidade
+
+O AuthX é fornecido "como está", sem garantia de funcionamento ininterrupto ou livre de falhas. O desenvolvedor não se responsabiliza por perda de dados, perda de acesso, preenchimento incorreto, danos causados por malware, falhas do sistema operacional ou uso inadequado do aplicativo.
+
+8. Propriedade Intelectual
+
+O nome AuthX, interface, identidade visual e código do aplicativo pertencem ao seu desenvolvedor, salvo componentes, bibliotecas e recursos de terceiros utilizados conforme suas respectivas licenças.
+
+9. Atualizações
+
+Estes Termos podem ser atualizados para refletir mudanças no aplicativo, em recursos de segurança ou em obrigações legais. A continuidade do uso após alterações representa aceitação da versão atualizada.
+
+10. Contato
+
+Para dúvidas, suporte ou feedback, entre em contato pelo canal indicado dentro do próprio aplicativo.
+
+AuthX © 2026 Vxncius - Todos os direitos reservados.

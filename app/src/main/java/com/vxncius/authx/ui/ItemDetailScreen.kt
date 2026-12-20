@@ -1,4 +1,6 @@
 package com.vxncius.authx.ui
+import androidx.compose.ui.res.painterResource
+import com.vxncius.authx.R
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -12,8 +14,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,6 +67,14 @@ fun ItemDetailScreen(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) showScanner = true
+    }
+    fun openScanner() {
+        val permissionCheckResult = ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA)
+        if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
+            showScanner = true
+        } else {
+            permissionLauncher.launch(android.Manifest.permission.CAMERA)
+        }
     }
     LaunchedEffect(item.period) {
         while (true) {
@@ -152,14 +160,14 @@ fun ItemDetailScreen(
                             onUpdate(editedItem)
                             isEditing = false
                         }) {
-                            Icon(Icons.Default.Check, contentDescription = "Salvar", tint = AuthXColors.AccentTeal)
+                            Icon(painterResource(R.drawable.ph_check), contentDescription = "Salvar", tint = AuthXColors.AccentTeal)
                         }
                     } else {
                         IconButton(onClick = { isEditing = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Editar", tint = AuthXColors.TextPrimary)
+                            Icon(painterResource(R.drawable.ph_pencil_simple), contentDescription = "Editar", tint = AuthXColors.TextPrimary)
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Excluir", tint = AuthXColors.DangerRed)
+                            Icon(painterResource(R.drawable.ph_trash), contentDescription = "Excluir", tint = AuthXColors.DangerRed)
                         }
                     }
                 }
@@ -224,14 +232,9 @@ fun ItemDetailScreen(
                         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = Poppins),
                         trailingIcon = {
                             IconButton(onClick = {
-                                val permissionCheckResult = ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA)
-                                if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
-                                    showScanner = true
-                                } else {
-                                    permissionLauncher.launch(android.Manifest.permission.CAMERA)
-                                }
+                                openScanner()
                             }) {
-                                Icon(Icons.Default.QrCodeScanner, contentDescription = "Escanear QR", tint = AuthXColors.TextSecondary)
+                                Icon(painterResource(R.drawable.ph_qr_code), contentDescription = "Escanear QR", tint = AuthXColors.TextSecondary)
                             }
                         }
                     )
@@ -267,7 +270,7 @@ TotpRing(remainingSeconds = timeRemaining, period = item.period, modifier = Modi
             else {
                 Spacer(Modifier.height(32.dp))
                 Button(
-                    onClick = { isEditing = true },
+                    onClick = { openScanner() },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(AuthXRadius.Row),
                     colors = ButtonDefaults.buttonColors(
@@ -275,7 +278,7 @@ TotpRing(remainingSeconds = timeRemaining, period = item.period, modifier = Modi
                         contentColor = AuthXColors.BgBase
                     )
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
+                    Icon(painterResource(R.drawable.ph_plus), contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Adicionar 2FA (TOTP)")
                 }
@@ -321,7 +324,7 @@ fun EditableDetailField(
                 trailingIcon = if (isPassword) {
                     {
                         IconButton(onClick = onToggleVisibility) {
-                            Icon(if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility, null, tint = AuthXColors.TextSecondary)
+                            Icon(painterResource(if (showPassword) R.drawable.ph_eye_slash else R.drawable.ph_eye), null, tint = AuthXColors.TextSecondary)
                         }
                     }
                 } else null
@@ -347,12 +350,12 @@ fun EditableDetailField(
                 )
                 if (isPassword) {
                     IconButton(onClick = onToggleVisibility) {
-                        Icon(if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility, null, tint = AuthXColors.TextSecondary)
+                        Icon(painterResource(if (showPassword) R.drawable.ph_eye_slash else R.drawable.ph_eye), null, tint = AuthXColors.TextSecondary)
                     }
                 }
                 if (value.isNotEmpty()) {
                     IconButton(onClick = onCopy) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copiar", tint = AuthXColors.TextSecondary)
+                        Icon(painterResource(R.drawable.ph_copy), contentDescription = "Copiar", tint = AuthXColors.TextSecondary)
                     }
                 }
             }

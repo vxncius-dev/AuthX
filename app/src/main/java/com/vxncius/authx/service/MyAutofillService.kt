@@ -191,26 +191,35 @@ class MyAutofillService : AutofillService() {
 
     private fun Dataset.Builder.setPresentedValue(
         id: AutofillId,
-        value: AutofillValue,
+        value: AutofillValue?,
         presentation: RemoteViews
     ): Dataset.Builder {
         if (Build.VERSION.SDK_INT >= 33) {
             val presentations = Presentations.Builder().setMenuPresentation(presentation).build()
-            return setField(id, Field.Builder().setValue(value).setPresentations(presentations).build())
+            val field = Field.Builder().setPresentations(presentations)
+            if (value != null) field.setValue(value)
+            return setField(id, field.build())
         }
         @Suppress("DEPRECATION") // API 26-32 uses per-field RemoteViews.
         return setValue(id, value, presentation)
     }
 
+    private fun protect(dataset: Dataset, ids: List<AutofillId>, presentation: RemoteViews): Dataset {
+        if (!AutofillUnlockActivity.preferences(this).getBoolean(AutofillUnlockActivity.REQUIRE_AUTH, false)) return dataset
+        val locked = Dataset.Builder()
+        ids.forEach { locked.setPresentedValue(it, null, presentation) }
+        return locked.setAuthentication(AutofillUnlockActivity.sender(this, dataset)).build()
+    }
+
     private fun buildDatasetForItem(parser: AutofillStructureParser, item: VaultItem): Dataset? {
         val datasetBuilder = Dataset.Builder()
         val presentation = buildPresentation("AuthX: ${item.title}")
-        var values = 0
+        val ids = mutableListOf<AutofillId>()
 
         fun setText(id: AutofillId?, value: String) {
             if (id != null && value.isNotBlank()) {
                 datasetBuilder.setPresentedValue(id, AutofillValue.forText(value), presentation)
-                values++
+                ids.add(id)
             }
         }
 
@@ -238,8 +247,8 @@ class MyAutofillService : AutofillService() {
             AutofillDataType.UNKNOWN -> Unit
         }
 
-        return if (values > 0) {
-            runCatching { datasetBuilder.build() }
+        return if (ids.isNotEmpty()) {
+            runCatching { protect(datasetBuilder.build(), ids, presentation) }
                 .onFailure { Log.e(TAG, "Error building dataset") }
                 .getOrNull()
         } else {
@@ -252,13 +261,15 @@ class MyAutofillService : AutofillService() {
         if (parser.detectedType != AutofillDataType.LOGIN || parser.passwordValue.orEmpty().isNotBlank()) return null
 
         return runCatching {
-            Dataset.Builder()
+            val presentation = buildPresentation("AuthX: gerar senha forte")
+            val dataset = Dataset.Builder()
                 .setPresentedValue(
                     passwordId,
                     AutofillValue.forText(generatePassword()),
-                    buildPresentation("AuthX: gerar senha forte")
+                    presentation
                 )
                 .build()
+            protect(dataset, listOf(passwordId), presentation)
         }.getOrNull()
     }
 

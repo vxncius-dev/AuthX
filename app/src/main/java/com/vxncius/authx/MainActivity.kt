@@ -26,8 +26,6 @@ import androidx.core.view.WindowCompat
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.lifecycle.lifecycleScope
 import com.vxncius.authx.BuildConfig
 import com.vxncius.authx.data.AppDatabase
@@ -158,7 +156,7 @@ class MainActivity : AppCompatActivity() {
             val context = androidx.compose.ui.platform.LocalContext.current
             AuthXMaterialTheme {
                 var currentScreen by remember { mutableStateOf("home") }
-                val lightStatusBar = currentScreen == "webview" && !isLocked.value
+                val lightStatusBar = currentScreen == "document" && !isLocked.value
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = lightStatusBar
@@ -175,8 +173,8 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     var selectedItemId by remember { mutableStateOf<Int?>(null) }
                     var searchQuery by rememberSaveable { mutableStateOf("") }
-                    var webViewUrl by remember { mutableStateOf("") }
-                    var webViewTitle by remember { mutableStateOf("") }
+                    var documentFile by remember { mutableStateOf("") }
+                    var documentTitle by remember { mutableStateOf("") }
                     val items by db.vaultDao().getAllItems().collectAsState(initial = emptyList())
                     val selectedItem = items.find { it.id == selectedItemId }
                     LaunchedEffect(isLocked.value) {
@@ -278,15 +276,15 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 },
                                 itemsToExport = items,
-                                onNavigateToWebView = { url, title ->
-                                    webViewUrl = url
-                                    webViewTitle = title
-                                    currentScreen = "webview"
+                                onOpenDocument = { url, title ->
+                                    documentFile = url
+                                    documentTitle = title
+                                    currentScreen = "document"
                                 }
                             )
-                            "webview" -> WebViewScreen(
-                                url = webViewUrl,
-                                title = webViewTitle,
+                            "document" -> DocumentScreen(
+                                file = documentFile,
+                                title = documentTitle,
                                 onBack = { currentScreen = "settings" }
                             )
                         }

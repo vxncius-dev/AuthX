@@ -1,0 +1,63 @@
+Política de Privacidade
+
+1. Visão Geral
+
+O AuthX foi criado para manter seus dados sensíveis sob seu controle. O aplicativo armazena senhas, cartões, endereços, notas e códigos TOTP localmente no dispositivo e não mantém uma conta em servidor próprio.
+
+2. Dados que Você Pode Armazenar
+
+Dependendo do uso, você pode inserir no AuthX:
+
+• nomes de serviços, sites e aplicativos;
+
+• usuários, e-mails, senhas e notas;
+
+• dados de cartões e endereços;
+
+• segredos TOTP usados para gerar códigos de autenticação;
+
+• arquivos de backup importados ou exportados pelo próprio app.
+
+3. Onde os Dados Ficam
+
+Os dados do cofre ficam no armazenamento local do aplicativo, em banco de dados criptografado. O desenvolvedor não possui acesso ao conteúdo salvo no seu dispositivo.
+
+4. Coleta e Compartilhamento
+
+O AuthX não vende dados, não possui conta de usuário em servidor próprio e não envia seu cofre para uma nuvem do desenvolvedor. Também não utiliza cookies ou ferramentas próprias de rastreamento para acompanhar seu comportamento. Os endereços dos itens ficam no aparelho. As fontes da interface são distribuídas com o aplicativo.
+
+5. Autofill do Android
+
+Se você ativar o AuthX como serviço de preenchimento automático, o Android poderá fornecer ao aplicativo informações sobre campos de formulários, aplicativos e páginas para permitir sugestões de preenchimento e salvamento. Essas informações são processadas para executar a função de Autofill e não são enviadas a servidores próprios do AuthX.
+
+6. Permissões e Recursos do Dispositivo
+
+• Câmera: usada para escanear QR Codes de configuração TOTP.
+
+• Biometria: usada para bloquear e desbloquear o acesso ao aplicativo.
+
+• Armazenamento/Documentos: usado quando você importa ou exporta backups.
+
+7. Backups Criptografados
+
+O cofre fica no aparelho e pode ser perdido ao desinstalar o AuthX, limpar os dados do aplicativo ou trocar de aparelho.
+
+O backup .authx protegido por senha pode ser restaurado em outro aparelho com a senha escolhida na exportação. O AuthX não armazena nem recupera essa senha. Backups legados V1 dependem da chave da instalação original.
+
+8. Retenção e Exclusão
+
+Os dados permanecem no dispositivo enquanto você mantiver o aplicativo e os itens salvos. Você pode excluir itens dentro do app. A desinstalação ou limpeza dos dados do aplicativo pode remover permanentemente o cofre local.
+
+9. Segurança
+
+O AuthX usa recursos de segurança do Android, criptografia local e bloqueio biométrico quando disponível. Nenhuma medida de segurança é absoluta; por isso, mantenha seu dispositivo protegido, atualizado e livre de aplicativos maliciosos.
+
+10. Alterações nesta Política
+
+Esta Política pode ser atualizada conforme o aplicativo evoluir. A versão atual estará disponível dentro do app.
+
+11. Contato
+
+Para dúvidas, solicitações ou feedback sobre privacidade, utilize o canal de contato informado no aplicativo.
+
+AuthX © 2026 Vxncius - Todos os direitos reservados.

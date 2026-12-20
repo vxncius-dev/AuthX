@@ -1,4 +1,6 @@
 package com.vxncius.authx.ui
+import androidx.compose.ui.res.painterResource
+import com.vxncius.authx.R
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,8 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -140,7 +140,7 @@ fun AddItemScreen(
                             permissionLauncher.launch(Manifest.permission.CAMERA)
                         }
                     }) {
-                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Escanear QR TOTP")
+                        Icon(painterResource(R.drawable.ph_qr_code), contentDescription = "Escanear QR TOTP")
                     }
                 }
             )

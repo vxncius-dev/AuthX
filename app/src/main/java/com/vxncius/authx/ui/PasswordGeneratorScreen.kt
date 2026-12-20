@@ -1,5 +1,7 @@
 package com.vxncius.authx.ui
 
+import androidx.compose.ui.res.painterResource
+import com.vxncius.authx.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -13,8 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -131,7 +131,7 @@ fun PasswordGeneratorScreen(
                             },
                             enabled = generatedPassword.isNotBlank()
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
+                            Icon(painterResource(R.drawable.ph_copy), contentDescription = "Copiar senha", tint = AuthXColors.TextSecondary)
                         }
                     }
                     Spacer(Modifier.height(8.dp))

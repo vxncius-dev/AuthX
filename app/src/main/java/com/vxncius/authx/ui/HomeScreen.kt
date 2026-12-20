@@ -1,5 +1,7 @@
 package com.vxncius.authx.ui
 
+import androidx.compose.ui.res.painterResource
+import com.vxncius.authx.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,19 +32,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -182,13 +171,13 @@ fun HomeScreen(
                     },
                     actions = {
                         IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Excluir selecionados", tint = AuthXColors.DangerRed)
+                            Icon(painterResource(R.drawable.ph_trash), contentDescription = "Excluir selecionados", tint = AuthXColors.DangerRed)
                         }
                         IconButton(onClick = {
                             selectionMode = false
                             selectedItems = emptySet()
                         }) {
-                            Icon(Icons.Default.Close, contentDescription = "Cancelar", tint = AuthXColors.TextPrimary)
+                            Icon(painterResource(R.drawable.ph_x), contentDescription = "Cancelar", tint = AuthXColors.TextPrimary)
                         }
                     }
                 )
@@ -209,7 +198,7 @@ fun HomeScreen(
                         },
                         actions = {
                             IconButton(onClick = onSettingsClick) {
-                                Icon(Icons.Default.Menu, contentDescription = "Abrir menu", tint = AuthXColors.TextPrimary)
+                                Icon(painterResource(R.drawable.ph_list), contentDescription = "Abrir menu", tint = AuthXColors.TextPrimary)
                             }
                         }
                     )
@@ -220,11 +209,11 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 4.dp),
                         placeholder = { Text("Pesquisar", color = AuthXColors.TextTertiary) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AuthXColors.TextTertiary) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ph_magnifying_glass), contentDescription = null, tint = AuthXColors.TextTertiary) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { onSearchQueryChange("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Limpar", tint = AuthXColors.TextSecondary)
+                                    Icon(painterResource(R.drawable.ph_x), contentDescription = "Limpar", tint = AuthXColors.TextSecondary)
                                 }
                             }
                         },
@@ -238,7 +227,7 @@ fun HomeScreen(
                         ),
                         singleLine = true
                     )
-                    TotpCarousel(items = items, onItemClick = onItemClick)
+                    TotpCarousel(items)
                     if (filteredItems.isNotEmpty()) {
                         SectionHeader("Senhas", passwordItems.size, passwordsExpanded) { passwordsExpanded = !passwordsExpanded }
                     }
@@ -253,28 +242,28 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    AnimatedVisibility(
-                        visible = showFabMenu,
-                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
-                        exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 })
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = showFabMenu,
+                        onDismissRequest = { showFabMenu = false },
+                        containerColor = AuthXColors.BgBase
                     ) {
                         Column(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            FabMenuAction("Gerar senha", Icons.Default.Password) {
+                            FabMenuAction("Gerar senha", R.drawable.ph_password) {
                                 showFabMenu = false
                                 onGeneratePasswordClick()
                             }
-                            FabMenuAction("Novo endereço", Icons.Default.Home) {
+                            FabMenuAction("Novo endereço", R.drawable.ph_house) {
                                 showFabMenu = false
                                 onAddAddressClick()
                             }
-                            FabMenuAction("Novo cartão", Icons.Default.CreditCard) {
+                            FabMenuAction("Novo cartão", R.drawable.ph_credit_card) {
                                 showFabMenu = false
                                 onAddCardClick()
                             }
-                            FabMenuAction("Nova senha", Icons.Default.VpnKey) {
+                            FabMenuAction("Nova senha", R.drawable.ph_key) {
                                 showFabMenu = false
                                 onAddClick()
                             }
@@ -288,7 +277,7 @@ fun HomeScreen(
                         modifier = Modifier.size(60.dp)
                     ) {
                         Icon(
-                            imageVector = if (showFabMenu) Icons.Default.Close else Icons.Default.Add,
+                            painter = painterResource(if (showFabMenu) R.drawable.ph_x else R.drawable.ph_plus),
                             contentDescription = if (showFabMenu) "Fechar menu" else "Novo item",
                             modifier = Modifier.size(28.dp)
                         )
@@ -360,7 +349,7 @@ fun HomeScreen(
 @Composable
 private fun FabMenuAction(
     label: String,
-    icon: ImageVector,
+    icon: Int,
     onClick: () -> Unit
 ) {
     val pillShape = RoundedCornerShape(AuthXRadius.Row)
@@ -374,6 +363,7 @@ private fun FabMenuAction(
                 .clip(pillShape)
                 .background(AuthXColors.SurfaceRow)
                 .border(1.dp, AuthXColors.BorderSubtle, pillShape)
+                .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Text(
@@ -392,7 +382,7 @@ private fun FabMenuAction(
             shape = RoundedCornerShape(AuthXRadius.Row),
             modifier = Modifier.size(48.dp)
         ) {
-            Icon(icon, contentDescription = label)
+            Icon(painterResource(icon), contentDescription = label)
         }
     }
 }
@@ -427,7 +417,7 @@ private fun SectionHeader(
             )
         }
         Icon(
-            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            painter = painterResource(if (expanded) R.drawable.ph_caret_up else R.drawable.ph_caret_down),
             contentDescription = null,
             tint = AuthXColors.TextSecondary
         )
@@ -573,7 +563,7 @@ private fun VaultItemRowState(item: VaultItem) {
             }
         }
         "ADDRESS" -> Icon(
-            Icons.Default.Check,
+            painterResource(R.drawable.ph_check),
             contentDescription = null,
             tint = AuthXColors.AccentTeal,
             modifier = Modifier.size(18.dp)
@@ -586,10 +576,7 @@ private fun VaultItemRowState(item: VaultItem) {
 }
 
 @Composable
-private fun TotpCarousel(
-    items: List<VaultItem>,
-    onItemClick: (VaultItem) -> Unit
-) {
+private fun TotpCarousel(items: List<VaultItem>) {
     val totpItems = remember(items) { items.filter { !it.totpSecret.isNullOrBlank() } }
     if (totpItems.isEmpty()) return
     var tick by remember { mutableStateOf(0) }
@@ -614,7 +601,7 @@ private fun TotpCarousel(
         ) {
             items(totpItems) { item ->
                 key(item.id, tick) {
-                    TotpCard(item, onClick = { onItemClick(item) })
+                    TotpCard(item)
                 }
             }
         }
@@ -622,7 +609,8 @@ private fun TotpCarousel(
 }
 
 @Composable
-private fun TotpCard(item: VaultItem, onClick: () -> Unit) {
+private fun TotpCard(item: VaultItem) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val period = if (item.period > 0) item.period else 30
     val remaining = TotpManager.getTimeRemaining(period)
     val code = runCatching {
@@ -635,7 +623,7 @@ private fun TotpCard(item: VaultItem, onClick: () -> Unit) {
             .clip(shape)
             .background(AuthXColors.SurfaceCard)
             .border(1.dp, AuthXColors.BorderCard, shape)
-            .clickable(onClick = onClick)
+            .clickable(enabled = code.isNotEmpty()) { copyToClipboard(context, code) }
             .padding(14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
