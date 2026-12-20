@@ -99,6 +99,6 @@ AUTHX_RELEASE_KEY_PASSWORD
 
 ## Licença
 
-O código do AuthX é distribuído sob uma licença **Source-Available, Não Comercial** — código-fonte aberto para consulta, estudo e contribuição, sem uso comercial permitido sem autorização prévia. Consulte [LICENSE](LICENSE) para o texto completo da licença.
+O AuthX é **source-available, não comercial**. O código-fonte está disponível para consulta, estudo e contribuição. O uso comercial exige autorização prévia. Consulte [LICENSE](LICENSE).
 
 As dependências de terceiros e suas respectivas licenças estão documentadas em [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
