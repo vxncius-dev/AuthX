@@ -37,7 +37,6 @@ A arquitetura segue o princípio de *defesa em profundidade*:
 | QR Code | CameraX 1.3.1 + ML Kit Barcode Scanning 17.2.0 |
 | Autofill | androidx.autofill |
 | Animações | Lottie 6.2.0 |
-| Imagens | Coil 2.5.0 |
 | Preferências | DataStore 1.0.0 |
 | Build | AGP 8.6.0, minSdk 24, target/compileSdk 35 |
 

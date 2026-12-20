@@ -34,7 +34,6 @@ transparente após o download inicial do modelo/recurso.
 | kotlin-onetimepassword | 2.1.0 | Apache License 2.0 | Turing Complete Software |
 | Apache Commons Codec | 1.15 | Apache License 2.0 | The Apache Software Foundation |
 | SQLCipher (android-database-sqlcipher) | 4.5.3 | BSD 3-Clause (core) | Zetetic LLC |
-| Coil | 2.5.0 | Apache License 2.0 | Coil Contributors |
 | Lottie (lottie-compose) | 6.2.0 | Apache License 2.0 | Airbnb Inc. |
 | JUnit | 4.13.2 | Eclipse Public License 1.0 | JUnit Project |
 | AndroidX Test / Espresso | 1.x | Apache License 2.0 | The Android Open Source Project |

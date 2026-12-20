@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,13 +66,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.rememberAsyncImagePainter
 import com.vxncius.authx.data.VaultItem
 import com.vxncius.authx.logic.TotpManager
 import com.vxncius.authx.ui.theme.AuthXColors
@@ -534,26 +531,13 @@ fun VaultItemRow(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val cleanUrl = item.websiteUrl.trim()
-            .removePrefix("http://")
-            .removePrefix("https://")
-            .substringBefore("/")
-            .removePrefix("www.")
-        val iconUrl = if (cleanUrl.isNotEmpty()) {
-            "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://$cleanUrl&size=128"
-        } else {
-            null
-        }
         Box(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(AuthXRadius.Icon))
                 .background(
-                    when {
-                        isSelected -> AuthXColors.TextPrimary.copy(alpha = 0.2f)
-                        iconUrl != null -> AuthXColors.IconBg
-                        else -> AuthXColors.IconPlaceholder
-                    }
+                    if (isSelected) AuthXColors.TextPrimary.copy(alpha = 0.2f)
+                    else AuthXColors.IconPlaceholder
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -563,15 +547,6 @@ fun VaultItemRow(
                 Icon(Icons.Default.CreditCard, contentDescription = null, tint = AuthXColors.IconFill, modifier = Modifier.padding(9.dp))
             } else if (item.type == "ADDRESS") {
                 Icon(Icons.Default.Home, contentDescription = null, tint = AuthXColors.IconFill, modifier = Modifier.padding(9.dp))
-            } else if (iconUrl != null) {
-                Image(
-                    painter = rememberAsyncImagePainter(iconUrl),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(9.dp),
-                    contentScale = ContentScale.Fit
-                )
             } else {
                 Text(
                     text = item.title.firstOrNull()?.uppercase() ?: "?",
