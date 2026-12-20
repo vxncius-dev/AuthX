@@ -54,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
@@ -354,26 +353,37 @@ private fun FabMenuAction(
     icon: Int,
     onClick: () -> Unit
 ) {
+    val pillShape = RoundedCornerShape(AuthXRadius.Row)
     Row(
-        modifier = Modifier
-            .padding(end = 6.dp)
-            .clip(RoundedCornerShape(AuthXRadius.Row))
-            .clickable(onClick = onClick)
-            .padding(start = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.padding(end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End
     ) {
-        Text(
-            text = label,
-            color = AuthXColors.TextPrimary,
-            style = MaterialTheme.typography.titleMedium.copy(
-                shadow = Shadow(color = Color.Black, blurRadius = 6f)
-            ),
-            fontFamily = Poppins,
-            fontWeight = FontWeight.Medium
-        )
-        Spacer(Modifier.width(20.dp))
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = null, tint = AuthXColors.TextPrimary)
+        Box(
+            modifier = Modifier
+                .clip(pillShape)
+                .background(AuthXColors.SurfaceRow)
+                .border(1.dp, AuthXColors.BorderSubtle, pillShape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = label,
+                color = AuthXColors.TextPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = Poppins,
+                fontWeight = FontWeight.Medium
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        FloatingActionButton(
+            onClick = onClick,
+            containerColor = AuthXColors.SurfaceCard,
+            contentColor = AuthXColors.TextPrimary,
+            shape = RoundedCornerShape(AuthXRadius.Row),
+            modifier = Modifier.size(48.dp)
+        ) {
+            Icon(painterResource(icon), contentDescription = label)
         }
     }
 }
