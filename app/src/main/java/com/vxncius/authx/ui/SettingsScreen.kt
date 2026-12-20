@@ -1,6 +1,11 @@
 ﻿package com.vxncius.authx.ui
 
 import android.content.Intent
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -92,6 +97,7 @@ fun SettingsDrawerContent(
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
     val versionName = remember {
         getAppVersionName(context.packageManager, context.packageName)
     }
@@ -100,53 +106,70 @@ fun SettingsDrawerContent(
     var importDialogVisible by remember { mutableStateOf(false) }
     var pendingExportPassword by remember { mutableStateOf<CharArray?>(null) }
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+    var testBackup by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
-        uri?.let {
-            val password = pendingExportPassword
-            pendingExportPassword = null
-            if (password != null) {
-                val exported = CsvHandler.exportToAuthx(context, it, itemsToExport, password)
-                password.fill('\u0000')
-                val message = if (exported) {
-                    "Backup criptografado salvo com sucesso"
-                } else {
-                    "Falha ao salvar o backup criptografado"
+        val password = pendingExportPassword
+        pendingExportPassword = null
+        if (uri == null) password?.fill('\u0000')
+        if (uri != null && password != null) scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val exported = withContext(Dispatchers.IO) {
+                    CsvHandler.exportToAuthx(context, uri, itemsToExport, password)
                 }
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    val message = if (exported) {
+                        "Backup criptografado salvo com sucesso"
+                    } else {
+                        "Falha ao salvar o backup criptografado"
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            } finally {
+                password.fill('\u0000')
             }
         }
     }
 
     val performImport: (Uri, CharArray?) -> Unit = { uri, password ->
-        when (val result = CsvHandler.importFromAuthx(context, uri, password)) {
-            is ImportResult.Success -> {
-                val unique = ImportValidator.deduplicate(result.items, itemsToExport)
-                val skipped = result.items.size - unique.size
-                onImport(unique)
-                val suffix = if (skipped > 0) " ($skipped duplicada(s) ignorada(s))" else ""
-                Toast.makeText(
-                    context,
-                    "${unique.size} senha(s) importada(s) com sucesso$suffix",
-                    Toast.LENGTH_LONG
-                ).show()
+        val testing = testBackup
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val result = try {
+                withContext(Dispatchers.IO) { CsvHandler.importFromAuthx(context, uri, password) }
+            } finally {
+                password?.fill('\u0000')
             }
-            ImportResult.WrongPassword ->
-                Toast.makeText(context, "Senha incorreta.", Toast.LENGTH_LONG).show()
-            ImportResult.InvalidFile ->
-                Toast.makeText(context, "Arquivo AUTHX inválido ou corrompido.", Toast.LENGTH_LONG).show()
-            ImportResult.UnsupportedVersion ->
-                Toast.makeText(context, "A versão deste arquivo de backup não é suportada.", Toast.LENGTH_LONG).show()
-            ImportResult.LegacyKeyMissing ->
-                Toast.makeText(
-                    context,
-                    "Este backup foi criado por uma instalação antiga do AuthX e não pode ser recuperado nesta instalação.",
-                    Toast.LENGTH_LONG
-                ).show()
-            ImportResult.IoError ->
-                Toast.makeText(context, "Falha ao ler o arquivo de backup.", Toast.LENGTH_LONG).show()
+            when (result) {
+                is ImportResult.Success -> {
+                    if (testing) {
+                        Toast.makeText(context, "Backup válido.", Toast.LENGTH_LONG).show()
+                    } else {
+                        val unique = ImportValidator.deduplicate(result.items, itemsToExport)
+                        val skipped = result.items.size - unique.size
+                        onImport(unique)
+                        val suffix = if (skipped > 0) " ($skipped duplicada(s) ignorada(s))" else ""
+                        Toast.makeText(
+                            context,
+                            "${unique.size} senha(s) importada(s) com sucesso$suffix",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                ImportResult.WrongPassword ->
+                    Toast.makeText(context, "Senha incorreta ou backup corrompido.", Toast.LENGTH_LONG).show()
+                ImportResult.InvalidFile ->
+                    Toast.makeText(context, "Arquivo AUTHX inválido ou corrompido.", Toast.LENGTH_LONG).show()
+                ImportResult.UnsupportedVersion ->
+                    Toast.makeText(context, "A versão deste arquivo de backup não é suportada.", Toast.LENGTH_LONG).show()
+                ImportResult.LegacyKeyMissing ->
+                    Toast.makeText(
+                        context,
+                        "Este backup foi criado por uma instalação antiga do AuthX e não pode ser recuperado nesta instalação.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                ImportResult.IoError ->
+                    Toast.makeText(context, "Falha ao ler o arquivo de backup.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -154,13 +177,19 @@ fun SettingsDrawerContent(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let {
-            when (CsvHandler.detectFormat(context, it)) {
+            when (val format = CsvHandler.detectFormat(context, it)) {
                 AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.AuthxFormat.V2 -> {
                     pendingImportUri = it
                     importDialogVisible = true
                 }
                 AuthxFileCrypto.AuthxFormat.V1,
-                AuthxFileCrypto.AuthxFormat.CSV -> performImport(it, null)
+                AuthxFileCrypto.AuthxFormat.CSV -> {
+                    if (testBackup && format == AuthxFileCrypto.AuthxFormat.CSV) {
+                        Toast.makeText(context, "Selecione um backup criptografado .authx.", Toast.LENGTH_LONG).show()
+                    } else {
+                        performImport(it, null)
+                    }
+                }
                 AuthxFileCrypto.AuthxFormat.UNSUPPORTED ->
                     Toast.makeText(context, "A versão deste arquivo de backup não é suportada.", Toast.LENGTH_LONG).show()
                 AuthxFileCrypto.AuthxFormat.INVALID ->
@@ -204,6 +233,7 @@ fun SettingsDrawerContent(
                 subtitle = "Restaurar backup criptografado do AuthX",
                 icon = Icons.Default.FileUpload
             ) {
+                testBackup = false
                 importLauncher.launch(
                     arrayOf(
                         "application/octet-stream",
@@ -213,6 +243,15 @@ fun SettingsDrawerContent(
                         "text/*"
                     )
                 )
+            }
+
+            SettingsLinkRow(
+                title = "Testar backup",
+                subtitle = "Validar o arquivo sem importar itens",
+                icon = Icons.Default.FileUpload
+            ) {
+                testBackup = true
+                importLauncher.launch(arrayOf("*/*"))
             }
 
             SettingsLinkRow(
@@ -299,14 +338,12 @@ fun SettingsDrawerContent(
 
     if (importDialogVisible) {
         ImportPasswordDialog(
+            testing = testBackup,
             onConfirm = { password ->
                 importDialogVisible = false
                 val uri = pendingImportUri
                 pendingImportUri = null
-                if (uri != null) {
-                    performImport(uri, password)
-                }
-                password.fill('\u0000')
+                if (uri != null) performImport(uri, password) else password.fill('\u0000')
             },
             onDismiss = {
                 importDialogVisible = false
@@ -491,6 +528,13 @@ private fun ExportPasswordDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = { PasswordVisibilityIcon(showPassword) { showPassword = !showPassword } }
                 )
+                val strength = when {
+                    password.length < 12 -> "Curta · mínimo de 12 caracteres"
+                    password.toSet().size < 6 -> "Fraca · poucos caracteres diferentes"
+                    password.length < 20 -> "Moderada"
+                    else -> "Alta"
+                }
+                Text("Força estimada: $strength", style = MaterialTheme.typography.bodySmall)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = confirmPassword,
@@ -518,7 +562,7 @@ private fun ExportPasswordDialog(
         confirmButton = {
             TextButton(onClick = {
                 when {
-                    password.isBlank() -> error = "A senha não pode estar vazia."
+                    password.isBlank() || password.length < 12 -> error = "Use pelo menos 12 caracteres."
                     password != confirmPassword -> error = "As senhas não coincidem."
                     else -> {
                         val passwordChars = password.toCharArray()
@@ -541,6 +585,7 @@ private fun ExportPasswordDialog(
 
 @Composable
 private fun ImportPasswordDialog(
+    testing: Boolean,
     onConfirm: (CharArray) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -550,7 +595,7 @@ private fun ImportPasswordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Restaurar backup") },
+        title = { Text(if (testing) "Testar backup" else "Restaurar backup") },
         text = {
             Column {
                 Text(
@@ -592,7 +637,7 @@ private fun ImportPasswordDialog(
                     onConfirm(passwordChars)
                 }
             }) {
-                Text("Importar")
+                Text(if (testing) "Testar" else "Importar")
             }
         },
         dismissButton = {
