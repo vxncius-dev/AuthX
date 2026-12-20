@@ -367,8 +367,8 @@ private fun getAppVersionName(
             @Suppress("DEPRECATION")
             packageManager.getPackageInfo(packageName, 0)
         }
-        packageInfo.versionName ?: "1.21.5"
-    }.getOrDefault("1.21.5")
+        packageInfo.versionName ?: com.vxncius.authx.BuildConfig.VERSION_NAME
+    }.getOrDefault(com.vxncius.authx.BuildConfig.VERSION_NAME)
 }
 
 @Composable
