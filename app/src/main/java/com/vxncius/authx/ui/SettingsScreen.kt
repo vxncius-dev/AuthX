@@ -67,7 +67,7 @@ import com.vxncius.authx.ui.theme.Poppins
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onImport: (List<VaultItem>) -> Unit,
+    onImport: suspend (List<VaultItem>, List<com.vxncius.authx.data.Passkey>) -> Int,
     itemsToExport: List<VaultItem>,
     onOpenDocument: (String, String) -> Unit
 ) {
@@ -81,7 +81,7 @@ fun SettingsScreen(
 
 @Composable
 fun SettingsDrawerContent(
-    onImport: (List<VaultItem>) -> Unit,
+    onImport: suspend (List<VaultItem>, List<com.vxncius.authx.data.Passkey>) -> Int,
     itemsToExport: List<VaultItem>,
     onOpenDocument: (String, String) -> Unit
 ) {
@@ -136,11 +136,16 @@ fun SettingsDrawerContent(
                     } else {
                         val unique = ImportValidator.deduplicate(result.items, itemsToExport)
                         val skipped = result.items.size - unique.size
-                        onImport(unique)
+                        val restored = try {
+                            onImport(unique, result.passkeys)
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Falha ao restaurar o cofre.", Toast.LENGTH_LONG).show()
+                            return@launch
+                        }
                         val suffix = if (skipped > 0) " ($skipped duplicada(s) ignorada(s))" else ""
                         Toast.makeText(
                             context,
-                            "${unique.size} senha(s) importada(s) com sucesso$suffix",
+                            "${unique.size} item(ns) e $restored passkey(s) restaurados$suffix",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -168,7 +173,7 @@ fun SettingsDrawerContent(
     ) { uri ->
         uri?.let {
             when (val format = CsvHandler.detectFormat(context, it)) {
-                AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.AuthxFormat.V2 -> {
+                AuthxFileCrypto.AuthxFormat.V4, AuthxFileCrypto.AuthxFormat.V3, AuthxFileCrypto.AuthxFormat.V2 -> {
                     pendingImportUri = it
                     importDialogVisible = true
                 }

@@ -8,6 +8,10 @@ Ao baixar, instalar ou utilizar o AuthX, você declara que leu, compreendeu e co
 
 O AuthX é um aplicativo Android para armazenamento local de senhas, dados de cartões, endereços, notas e códigos de autenticação de dois fatores (TOTP). O app também pode oferecer preenchimento automático por meio do serviço de Autofill do Android e gerar senhas fortes.
 
+Passkeys funcionam em navegadores compatíveis; apps nativos ainda não são suportados.
+
+No Android 14 ou superior, a criação e o uso de passkeys exigem biometria forte. O backup .authx inclui as chaves privadas cifradas. Guarde o arquivo e a senha em segurança e atualize a cópia após cada cadastro.
+
 3. Responsabilidade do Usuário
 
 Você é responsável pelas informações que adiciona ao AuthX e por manter seu dispositivo protegido. Recomendamos utilizar bloqueio de tela, biometria e manter o sistema operacional atualizado.

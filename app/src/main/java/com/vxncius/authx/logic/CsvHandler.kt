@@ -18,7 +18,7 @@ import javax.crypto.spec.GCMParameterSpec
  * Encryption/format handling lives in [AuthxFileCrypto] (pure and JVM-testable).
  * This object only bridges [Context]/[Uri] I/O and keeps the legacy V1 read path.
  *
- * New exports always use the portable V3 format (password-based). The legacy
+ * New exports use portable V3 or V4 (password-based). The legacy
  * `authx_export_key` Keystore key is only ever *read* to open V1 backups and is
  * never recreated implicitly: if the key is missing the import reports
  * [ImportResult.LegacyKeyMissing] instead of silently generating a new key.
@@ -28,16 +28,19 @@ object CsvHandler {
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val DETECTION_READ_BYTES = 4096
 
-    fun exportToAuthx(
+    suspend fun exportToAuthx(
         context: Context,
         uri: Uri,
         items: List<VaultItem>,
         password: CharArray
     ): Boolean {
         return try {
-            val plainCsv = AuthxFileCrypto.buildCsv(items).toByteArray(StandardCharsets.UTF_8)
+            val dao = com.vxncius.authx.data.AppDatabase.getDatabase(context).vaultDao()
+            val keys = dao.passkeys()
+            val plainCsv = if (keys.isEmpty()) AuthxFileCrypto.buildCsv(items).toByteArray(StandardCharsets.UTF_8)
+                else PasskeyBackup.encode(items, keys)
             val encrypted = try {
-                AuthxFileCrypto.encrypt(plainCsv, password)
+                AuthxFileCrypto.encrypt(plainCsv, password, keys.isNotEmpty())
             } finally {
                 plainCsv.fill(0)
             }
@@ -46,6 +49,7 @@ object CsvHandler {
                 outputStream.write(encrypted)
                 outputStream.flush()
             }
+            keys.filterNot { it.backedUp }.forEach { dao.markBackedUp(it.credentialId) }
             true
         } catch (e: Exception) {
             false
@@ -60,7 +64,7 @@ object CsvHandler {
     fun importFromAuthx(context: Context, uri: Uri, password: CharArray?): ImportResult {
         val bytes = readAllBytes(context, uri) ?: return ImportResult.IoError
         return when (AuthxFileCrypto.detectFormat(bytes)) {
-            AuthxFormat.V3, AuthxFormat.V2 -> importPasswordBackup(bytes, password)
+            AuthxFormat.V4, AuthxFormat.V3, AuthxFormat.V2 -> importPasswordBackup(bytes, password)
             AuthxFormat.V1 -> importLegacyV1(bytes)
             AuthxFormat.CSV -> importPlainCsv(bytes)
             AuthxFormat.UNSUPPORTED -> ImportResult.UnsupportedVersion
@@ -73,7 +77,8 @@ object CsvHandler {
         return try {
             val csvBytes = AuthxFileCrypto.decrypt(bytes, password)
             try {
-                ImportResult.Success(AuthxFileCrypto.parseCsv(String(csvBytes, StandardCharsets.UTF_8)))
+                if (AuthxFileCrypto.detectFormat(bytes) == AuthxFormat.V4) PasskeyBackup.decode(csvBytes)
+                else ImportResult.Success(AuthxFileCrypto.parseCsv(String(csvBytes, StandardCharsets.UTF_8)))
             } finally {
                 csvBytes.fill(0)
             }

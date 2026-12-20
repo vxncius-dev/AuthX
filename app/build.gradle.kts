@@ -109,6 +109,9 @@ dependencies {
     // ML Kit for QR scanning
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
+    implementation("androidx.credentials:credentials:1.5.0")
+    testImplementation("org.json:json:20240303")
+
     // Autofill
     implementation("androidx.autofill:autofill:1.1.0")
 

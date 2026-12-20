@@ -107,7 +107,21 @@ O AuthX é **source-available, não comercial**. O código-fonte está disponív
 
 O AuthX depende do isolamento entre apps do Android. Um aparelho comprometido ou alguém com acesso ao processo do app pode ler dados do cofre. A passphrase fixa também limita a proteção se alguém copiar o banco local. Backups portáteis dependem da força da senha escolhida. Apps autorizados a ler a área de transferência podem acessar um valor copiado enquanto ele estiver disponível.
 
-O app oferece Autofill. Para oferecer passkeys ainda precisa de um `CredentialProviderService` separado, com declaração de credenciais de senha e chave pública, verificação de chamadores, operações WebAuthn/ES256 vinculadas ao `clientDataHash`, proteção de chaves privadas e autenticação na criação e no uso. Os indicadores BE/BS devem refletir a política de backup das credenciais.
+## Passkeys no Android 14 ou superior
+
+Passkeys funcionam em navegadores compatíveis; apps nativos ainda não são suportados.
+
+Ative o AuthX como provedor em **Senhas, chaves de acesso e preenchimento automático** nas configurações do Android. Em um site HTTPS, escolha criar ou usar uma passkey, selecione o AuthX e confirme com biometria forte. O navegador precisa encaminhar a origem e o `clientDataHash` ao Credential Manager. O provedor usa ES256, atestado `none` e contador zero. O navegador autorizado valida o domínio do site. O AuthX restringe o RP ID ao host da origem ou a um domínio pai.
+
+As chaves privadas ficam cifradas com AES-GCM usando uma chave do Android Keystore dentro do cofre SQLCipher. Faça um backup após cada cadastro. Exportações com passkeys usam `.authx` V4, com Argon2id e AES-GCM. Versões antigas do app não conseguem importar V4. Sem passkeys a exportação continua em V3. A restauração protege as chaves com o Keystore do aparelho de destino e ignora IDs existentes.
+
+A credencial é elegível para backup desde a criação (BE=1). BS começa em 0 e passa a 1 após concluir uma exportação ou restaurar a credencial. O app não consegue detectar se uma cópia externa foi apagada.
+
+### Atualizar navegadores autorizados
+
+1. Consulte a [lista de aplicativos privilegiados do Google](https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json). Confirme que o pacote é um navegador confiável e confira o SHA-256 do certificado da distribuição oficial com `apksigner verify --print-certs navegador.apk`.
+2. Edite [passkey_browsers.json](app/src/main/assets/passkey_browsers.json) mantendo apenas pacotes revisados e assinaturas de produção (`release`). Registre o SHA-256 em hexadecimal maiúsculo com dois-pontos. Revise rotações e remova assinaturas revogadas.
+3. Rode `gradlew.bat :app:testDebugUnitTest`, revise o diff e versione o arquivo. A lista é distribuída no APK e consultada offline. Teste cadastro e login no navegador em Android 14 ou superior antes de publicar.
 
 Para reportar uma vulnerabilidade, consulte [SECURITY.md](SECURITY.md).
 

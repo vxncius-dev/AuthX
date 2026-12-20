@@ -16,6 +16,8 @@ Dependendo do uso, você pode inserir no AuthX:
 
 • segredos TOTP usados para gerar códigos de autenticação;
 
+• passkeys, incluindo domínio, identificadores de conta e credencial e chave privada cifrada;
+
 • arquivos de backup importados ou exportados pelo próprio app.
 
 3. Onde os Dados Ficam

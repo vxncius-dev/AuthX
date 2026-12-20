@@ -30,7 +30,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.security.SecureRandom
 
 class MyAutofillService : AutofillService() {
-    private val dbPassphrase = "default_passphrase_for_demo".toByteArray()
+
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     override fun onFillRequest(
@@ -61,7 +61,7 @@ class MyAutofillService : AutofillService() {
             try {
                 if (cancellationSignal.isCanceled) return@launch
 
-                val db = AppDatabase.getDatabase(this@MyAutofillService, dbPassphrase)
+                val db = AppDatabase.getDatabase(this@MyAutofillService)
                 val allItems = withTimeoutOrNull(DATABASE_TIMEOUT_MS) {
                     db.vaultDao().getAllItems().first()
                 }.orEmpty()
@@ -109,7 +109,7 @@ class MyAutofillService : AutofillService() {
             try {
                 val newItem = buildItemFromParsedData(parser, packageName)
                 if (newItem != null && !isDuplicate(newItem)) {
-                    val db = AppDatabase.getDatabase(this@MyAutofillService, dbPassphrase)
+                    val db = AppDatabase.getDatabase(this@MyAutofillService)
                     db.vaultDao().insertItem(newItem)
                 }
                 callback.onSuccess()
@@ -121,7 +121,7 @@ class MyAutofillService : AutofillService() {
     }
 
     private suspend fun isDuplicate(candidate: VaultItem): Boolean {
-        val db = AppDatabase.getDatabase(this, dbPassphrase)
+        val db = AppDatabase.getDatabase(this)
         return withTimeoutOrNull(DATABASE_TIMEOUT_MS) {
             db.vaultDao().getAllItems().first().any { existing ->
                 existing.type == candidate.type &&

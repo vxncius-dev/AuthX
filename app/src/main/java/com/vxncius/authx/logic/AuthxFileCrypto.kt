@@ -44,6 +44,7 @@ class WrongPasswordException : Exception("Wrong password")
  * installs and builds as long as the user knows the password.
  */
 object AuthxFileCrypto {
+    const val V4_MAGIC = "AUTHX_ENCRYPTED_V4\n"
     const val V3_MAGIC = "AUTHX_ENCRYPTED_V3\n"
     private const val ARGON_MEMORY_KIB = 64 * 1024
     private const val ARGON_PASSES = 3
@@ -69,10 +70,10 @@ object AuthxFileCrypto {
 
     private const val CSV_HEADER = "Title,Username,Website,Password,Notes,TotpSecret,Digits,Period,Algorithm,Type"
 
-    enum class AuthxFormat { V3, V2, V1, CSV, UNSUPPORTED, INVALID }
+    enum class AuthxFormat { V4, V3, V2, V1, CSV, UNSUPPORTED, INVALID }
 
     sealed class ImportResult {
-        data class Success(val items: List<VaultItem>) : ImportResult()
+        data class Success(val items: List<VaultItem>, val passkeys: List<com.vxncius.authx.data.Passkey> = emptyList()) : ImportResult()
         data object WrongPassword : ImportResult()
         data object InvalidFile : ImportResult()
         data object UnsupportedVersion : ImportResult()
@@ -83,6 +84,7 @@ object AuthxFileCrypto {
     fun detectFormat(bytes: ByteArray): AuthxFormat {
         if (bytes.isEmpty()) return AuthxFormat.INVALID
         return when {
+            bytes.startsWith(V4_MAGIC) -> if (validV3Header(bytes)) AuthxFormat.V4 else AuthxFormat.INVALID
             bytes.startsWith(V3_MAGIC) ->
                 if (validV3Header(bytes)) AuthxFormat.V3 else AuthxFormat.INVALID
             bytes.startsWith(V2_MAGIC) ->
@@ -93,13 +95,13 @@ object AuthxFileCrypto {
         }
     }
 
-    fun encrypt(plainBytes: ByteArray, password: CharArray): ByteArray {
+    fun encrypt(plainBytes: ByteArray, password: CharArray, withPasskeys: Boolean = false): ByteArray {
         require(plainBytes.size <= MAX_FILE_SIZE - V3_MAGIC.length - 12 - MIN_SALT_LENGTH - IV_LENGTH - GCM_TAG_LENGTH)
         val random = SecureRandom()
         val salt = ByteArray(MIN_SALT_LENGTH).also(random::nextBytes)
         val iv = ByteArray(IV_LENGTH).also(random::nextBytes)
         val header = ByteBuffer.allocate(V3_MAGIC.length + 12 + salt.size + iv.size)
-            .put(V3_MAGIC.toByteArray(StandardCharsets.US_ASCII))
+            .put((if (withPasskeys) V4_MAGIC else V3_MAGIC).toByteArray(StandardCharsets.US_ASCII))
             .putInt(ARGON_MEMORY_KIB)
             .putInt(ARGON_PASSES)
             .putInt(ARGON_LANES)
@@ -112,7 +114,7 @@ object AuthxFileCrypto {
     }
 
     fun decrypt(encrypted: ByteArray, password: CharArray): ByteArray {
-        if (encrypted.startsWith(V3_MAGIC)) {
+        if (encrypted.startsWith(V3_MAGIC) || encrypted.startsWith(V4_MAGIC)) {
             if (!validV3Header(encrypted)) throw InvalidFileException()
             val size = V3_MAGIC.length + 12 + MIN_SALT_LENGTH + IV_LENGTH
             val cipher = Cipher.getInstance(TRANSFORMATION)

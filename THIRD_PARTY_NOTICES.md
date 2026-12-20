@@ -19,7 +19,7 @@ externos; não há contas, telemetria, anúncios ou sincronização remota. A ba
 
 | Biblioteca | Versão | Licença | Autor/Copyright |
 |---|---|---|---|
-| AndroidX (core-ktx, appcompat, fragment, lifecycle, activity-compose, biometric, autofill, datastore, core-splashscreen, room, sqlite) | 1.x–2.x | Apache License 2.0 | The Android Open Source Project |
+| AndroidX (core-ktx, appcompat, fragment, lifecycle, activity-compose, biometric, credentials, autofill, datastore, core-splashscreen, room, sqlite) | 1.x–2.x | Apache License 2.0 | The Android Open Source Project |
 | Jetpack Compose (ui, ui-graphics, material3) | BOM 2024.10.01 | Apache License 2.0 | The Android Open Source Project |
 | Material Components for Android | 1.12.0 | Apache License 2.0 | Google LLC |
 | CameraX (camera-core, camera-camera2, camera-lifecycle, camera-view) | 1.4.2 | Apache License 2.0 | Google LLC |

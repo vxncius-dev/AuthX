@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 val Context.dataStore by preferencesDataStore(name = "settings")
 class MainActivity : AppCompatActivity() {
     private lateinit var db: AppDatabase
-    private val dbPassphrase = "default_passphrase_for_demo".toByteArray()
+
     private val isLocked = mutableStateOf(true)
     private val showSplash = mutableStateOf(true)
     private var splashHandled = false
@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
                 WindowManager.LayoutParams.FLAG_SECURE
             )
         }
-        db = AppDatabase.getDatabase(this, dbPassphrase)
+        db = AppDatabase.getDatabase(this)
         splashScreen.setKeepOnScreenCondition { false }
         enableEdgeToEdge()
         setupContent()
@@ -267,11 +267,10 @@ class MainActivity : AppCompatActivity() {
                             }
                             "settings" -> SettingsScreen(
                                 onBack = { currentScreen = "home" },
-                                onImport = { importedItems ->
-                                    scope.launch {
-                                        importedItems.forEach { db.vaultDao().insertItem(it) }
-                                        currentScreen = "home"
-                                    }
+                                onImport = { importedItems, passkeys ->
+                                    val restored = db.vaultDao().restore(importedItems, passkeys)
+                                    currentScreen = "home"
+                                    restored
                                 },
                                 itemsToExport = items,
                                 onOpenDocument = { url, title ->
