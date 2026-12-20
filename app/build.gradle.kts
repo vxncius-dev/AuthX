@@ -27,8 +27,8 @@ android {
         applicationId = "com.vxncius.authx"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12302
-        versionName = "1.23.2"
+        versionCode = 12400
+        versionName = "1.24.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
