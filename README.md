@@ -79,7 +79,7 @@ A lógica de criptografia e importação (`logic/`) é **pura JVM** e coberta po
 
 A versão publicada do AuthX está disponível no GitHub Releases:
 
-* [GitHub Releases — v1.22.0](https://github.com/vxncius-dev/AuthX/releases/download/v1.22.0/app-release.apk)
+* [GitHub Releases — v1.24.0](https://github.com/vxncius-dev/AuthX/releases/download/v1.24.0/authx-v1.24.0.apk)
 
 ### Build local
 
